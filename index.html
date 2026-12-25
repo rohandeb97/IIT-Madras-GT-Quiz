@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7B1E1E" />
+  <title>IIT Madras | CIL-CSE Knowledge Challenge</title>
+
+  <!-- Hybrid Academic + Modern UI Fonts (Option F1) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+</head>
+<body>
+
+  <!-- PERSISTENT IIT MADRAS HEADER & QUIZ HUD -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <img id="hdr-logo-iitm" class="logo-slot hidden" alt="IIT Madras Logo" />
+        <div id="hdr-logo-fallback" class="logo-fallback">🏛️</div>
+        <div class="brand-text">
+          <h1 id="hdr-title">IIT Madras | CIL-CSE</h1>
+          <span id="hdr-subtitle">Centre for Sustainable Energy</span>
+        </div>
+        <img id="hdr-logo-cil" class="logo-slot hidden" alt="CIL-CSE Logo" />
+      </div>
+
+      <!-- Active Quiz HUD (Visible only during Screen 3) -->
+      <div id="hdr-quiz-hud" class="quiz-hud hidden">
+        <span id="hud-topic" class="hud-pill topic-pill">📚 Topic</span>
+        <span id="hud-qnum" class="hud-pill">Q 1 / 10</span>
+        <span class="hud-pill">✅ <span id="hud-attempted">0</span> &nbsp;|&nbsp; ⏳ <span id="hud-pending">10</span></span>
+        <span id="hud-timer" class="hud-pill timer-pill">⏱️ 05:00</span>
+        <button id="btn-open-palette" type="button" class="btn-hud-palette">🧭 Map</button>
+      </div>
+    </div>
+    <div id="top-progress-wrap" class="top-progress-wrap hidden">
+      <div id="top-progress-bar" class="top-progress-bar"></div>
+    </div>
+  </header>
+
+  <!-- OFFLINE / WEAK-SIGNAL SAFETY NET BANNERS -->
+  <div id="offline-banner" class="net-banner offline hidden">
+    <span>📡 You are temporarily offline. Your answers are safely saved on this device and will submit when signal returns.</span>
+  </div>
+  <div id="pending-sync-banner" class="net-banner sync-retry hidden">
+    <span>⚠️ Weak signal delayed your quiz submission. Your answers are safe — retrying automatically...</span>
+    <button id="btn-retry-sync" type="button" class="btn-secondary">Retry Now</button>
+  </div>
+
+  <main class="page-shell">
+
+    <!-- ======================================================================
+         SCREEN 1: WELCOME HERO + REGISTRATION + AUDIENCE & TOPIC CARDS
+         ====================================================================== -->
+    <section id="screen-setup">
+      <div class="hero-banner">
+        <div class="hero-eyebrow">⚡ IIT MADRAS × COAL INDIA LIMITED — CSE</div>
+        <h2 id="hero-title">How much do <span class="gold-accent">you know?</span></h2>
+        <p id="hero-subtitle">Test your knowledge on sustainable mining, geotechnics &amp; clean energy, unlock fascinating facts, and climb the live leaderboard!</p>
+        <div class="hero-pills">
+          <span id="pill-qcount" class="hero-pill">📝 10 Questions</span>
+          <span id="pill-time" class="hero-pill">⏱️ 5 Min Timer</span>
+          <span id="pill-marks" class="hero-pill">🎯 +4 Correct</span>
+          <span id="pill-mode" class="hero-pill">🔐 Stall Verified</span>
+        </div>
+      </div>
+
+      <div class="setup-card">
+        <div id="paused-banner" class="alert-box warn hidden">
+          ⏸️ The quiz is currently paused by the stall coordinator. Please check back in a moment.
+        </div>
+
+        <form id="setup-form" novalidate>
+          <!-- Honeypot Trap (Invisible to humans) -->
+          <input id="inp-website" class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" />
+
+          <div class="section-kicker">👤 Participant Details</div>
+          <div class="form-grid">
+            <div id="wrap-name" class="field-group">
+              <label for="inp-name">Full Name <span id="req-name" class="req-star">*</span></label>
+              <input id="inp-name" class="text-input" type="text" maxlength="80" placeholder="Enter your full name" autocomplete="name" />
+            </div>
+
+            <div id="wrap-affiliation" class="field-group">
+              <label for="inp-affiliation">Institute / Organization <span id="req-affiliation" class="req-star">*</span></label>
+              <input id="inp-affiliation" class="text-input" type="text" maxlength="120" placeholder="School, College, PSU or Company" autocomplete="organization" />
+            </div>
+
+            <div id="wrap-phone" class="field-group">
+              <label for="inp-phone">Mobile Number <span id="req-phone" class="req-star">*</span></label>
+              <input id="inp-phone" class="text-input" type="tel" inputmode="numeric" maxlength="15" placeholder="10-digit mobile number" autocomplete="tel" />
+            </div>
+
+            <div id="wrap-email" class="field-group">
+              <label for="inp-email">Email Address <span id="req-email" class="opt-tag">Optional</span></label>
+              <input id="inp-email" class="text-input" type="email" maxlength="120" placeholder="name@example.com" autocomplete="email" />
+            </div>
+
+            <div id="wrap-city" class="field-group full-span">
+              <label for="inp-city">City / Location <span id="req-city" class="opt-tag">Optional</span></label>
+              <input id="inp-city" class="text-input" type="text" maxlength="80" placeholder="e.g., Chennai, New Delhi, Ranchi" autocomplete="address-level2" />
+            </div>
+          </div>
+
+          <!-- Dynamic Rotating 4-Digit Stall PIN Box (Shown in DYNAMIC_QR_PIN or BOTH modes) -->
+          <div id="wrap-pin" class="pin-gate-box hidden">
+            <div class="pin-gate-info">
+              <strong>🔑 Live 4-Digit Stall PIN Required</strong>
+              <span>Check the rotating PIN displayed on the IIT Madras stall screen (auto-filled when scanning live QR).</span>
+            </div>
+            <input id="inp-pin" class="text-input pin-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="one-time-code" />
+          </div>
+
+          <!-- 2-Column Audience Profile & Topic Selector -->
+          <div class="selector-columns">
+            <div class="selector-card">
+              <div class="selector-card-title">🎯 Select Audience Profile</div>
+              <div id="audience-grid" class="choice-grid">
+                <!-- Populated dynamically from Supabase -->
+              </div>
+            </div>
+
+            <div class="selector-card">
+              <div class="selector-card-title">📚 Select a Topic</div>
+              <div id="topic-grid" class="choice-grid topics-list">
+                <!-- Populated dynamically from Supabase -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Cloudflare Turnstile Bot Shield -->
+          <div class="turnstile-wrap">
+            <div id="turnstile-container"></div>
+          </div>
+
+          <div id="setup-error" class="alert-box error hidden"></div>
+
+          <button id="btn-start" type="submit" class="btn-primary full-width">
+            🚀 Start Challenge
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 2: MANUAL APPROVAL WAITING LOBBY (#001 - #999)
+         ====================================================================== -->
+    <section id="screen-lobby" class="hidden">
+      <div class="lobby-card">
+        <div class="section-kicker" style="justify-content:center;">🪪 Stall Check-In Pass</div>
+        <h2 style="font-family:var(--font-academic); color:var(--iitm-maroon-dark);">Show This Token at the Desk</h2>
+        <div id="lobby-token" class="token-badge">#001</div>
+        <p id="lobby-name-topic" style="font-weight:700; color:var(--text-muted);"></p>
+
+        <div id="lobby-waiting-box">
+          <div class="lobby-bar-track">
+            <div id="lobby-progress-fill" class="lobby-bar-fill"></div>
+          </div>
+          <div class="lobby-timer-num">⏳ <span id="lobby-countdown-text">02:00</span> remaining</div>
+          <p id="lobby-status-msg" style="margin-top:10px; font-size:0.9rem; color:var(--text-light);">
+            Waiting for a stall volunteer to approve your entry. Your quiz will start automatically the moment you are approved!
+          </p>
+        </div>
+
+        <div id="lobby-rejected-box" class="hidden" style="margin-top:18px;">
+          <div class="alert-box error">
+            <strong id="lobby-rejected-title">Request Timed Out</strong><br />
+            <span id="lobby-rejected-desc">Your entry request expired. Please approach the IIT Madras stall desk and try again.</span>
+          </div>
+          <button id="btn-lobby-retry" type="button" class="btn-primary">🔄 Try Again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 3: ACTIVE QUIZ (DYNAMIC IMAGE SPLIT + QUESTION PALETTE)
+         ====================================================================== -->
+    <section id="screen-quiz" class="hidden">
+      <div class="quiz-shell">
+        <div id="quiz-workspace" class="quiz-main-area">
+          <!-- Left Image Panel (Shown only if current question has an image) -->
+          <div id="quiz-image-panel" class="image-card hidden">
+            <img id="quiz-image" alt="Question technical diagram" />
+            <button id="btn-zoom-img" type="button" class="zoom-hint">🔍 Tap to Zoom Diagram</button>
+          </div>
+
+          <!-- Right / Full-Width Question Card -->
+          <div class="question-card">
+            <div class="q-meta-row">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span id="q-badge-type" class="q-type-tag">Multiple Choice</span>
+                <span id="q-marked-badge" class="q-marked-tag hidden">🚩 Marked for Review</span>
+              </div>
+              <span id="q-badge-num" class="q-num-text">Question 01 / 10</span>
+            </div>
+
+            <div id="q-text" class="q-text">Loading question...</div>
+            <div id="q-options" class="options-container"></div>
+
+            <div class="quiz-action-bar">
+              <div class="action-group">
+                <button id="btn-prev" type="button" class="btn-secondary">← Prev</button>
+                <button id="btn-mark" type="button" class="btn-secondary">🚩 Mark</button>
+                <button id="btn-clear" type="button" class="btn-secondary">✖ Clear</button>
+              </div>
+              <div class="action-group">
+                <button id="btn-next" type="button" class="btn-primary" style="min-height:48px; padding:10px 22px;">Next →</button>
+                <button id="btn-submit-quiz" type="button" class="btn-primary btn-green" style="min-height:48px; padding:10px 22px;">✅ Submit</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Palette (Sidebar on Desktop, Drawer on Mobile) -->
+        <div id="palette-overlay" class="palette-overlay"></div>
+        <aside id="palette-drawer" class="palette-card">
+          <div class="palette-header">
+            <h3>🧭 Question Palette</h3>
+            <button id="btn-close-pal" type="button" class="btn-close-pal">✕</button>
+          </div>
+          <div class="palette-stats">
+            <div class="pstat att"><strong id="pal-stat-att">0</strong>Attempted</div>
+            <div class="pstat pend"><strong id="pal-stat-pend">10</strong>Pending</div>
+            <div class="pstat mark"><strong id="pal-stat-mark">0</strong>Marked</div>
+          </div>
+          <div id="palette-grid" class="palette-grid"></div>
+          <button id="btn-palette-submit" type="button" class="btn-primary btn-green full-width" style="min-height:46px; font-size:0.94rem;">
+            ✅ Finish &amp; Submit Quiz
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 4: FINAL SCORECARD, LEADERBOARD & QUESTION REVIEW + FUN FACTS
+         ====================================================================== -->
+    <section id="screen-result" class="hidden">
+      <div class="result-hero">
+        <div id="res-auto-badge" class="hero-pill hidden" style="margin-bottom:10px; background:rgba(220,38,38,0.35);">
+          ⏱️ Time Over — Automatically Submitted
+        </div>
+        <h2 id="res-greeting">Mission Complete, Visitor!</h2>
+        <div id="res-rank-badge" class="rank-ribbon">🏆 Chief Mining Engineer</div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box"><strong id="res-score">0</strong><span id="res-max-score">Score</span></div>
+          <div class="kpi-box"><strong id="res-correct">0</strong><span>Correct</span></div>
+          <div class="kpi-box"><strong id="res-wrong">0</strong><span>Wrong</span></div>
+          <div class="kpi-box"><strong id="res-unattempted">0</strong><span>Unanswered</span></div>
+          <div class="kpi-box"><strong id="res-time">0s</strong><span>Time Taken</span></div>
+        </div>
+      </div>
+
+      <!-- Optional Participant Leaderboard (Toggled via Settings Sheet YES/NO) -->
+      <div id="res-leaderboard-section" class="result-section hidden">
+        <div class="section-header-row">
+          <h3>🏆 Live Top Leaderboard</h3>
+          <button id="btn-refresh-lb" type="button" class="btn-secondary" style="min-height:40px; padding:6px 14px; font-size:0.84rem;">🔄 Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Participant</th>
+                <th>Institute / City</th>
+                <th>Topic</th>
+                <th>Score</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="res-lb-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Post-Quiz Question Review + Correct Answers + Fun Facts -->
+      <div id="res-review-section" class="result-section hidden">
+        <div class="section-header-row">
+          <h3>💡 Answer Key &amp; Fun Facts Review</h3>
+        </div>
+        <div id="res-review-list"></div>
+      </div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button id="btn-new-quiz" type="button" class="btn-primary">🔁 Take Another Quiz</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <span id="footer-text">IIT Madras | Coal India Limited Centre for Sustainable Energy</span>
+  </footer>
+
+  <!-- SUBMIT CONFIRMATION MODAL -->
+  <div id="submit-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>✅ Submit Your Quiz?</h3>
+      <p id="submit-modal-summary" style="color:var(--text-muted); font-size:0.95rem;"></p>
+      <div class="modal-actions">
+        <button id="btn-cancel-submit" type="button" class="btn-secondary">Continue Quiz</button>
+        <button id="btn-confirm-submit" type="button" class="btn-primary btn-green" style="min-height:46px; padding:10px 20px;">Submit Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE TAP-TO-ZOOM LIGHTBOX -->
+  <div id="lightbox-modal" class="modal-backdrop hidden">
+    <button id="btn-close-lightbox" type="button" class="lightbox-close" aria-label="Close zoom">✕</button>
+    <img id="lightbox-img" class="lightbox-img" alt="Zoomed technical diagram" />
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
