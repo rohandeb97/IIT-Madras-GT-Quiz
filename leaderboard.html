@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2E090D" />
+  <title>Live Leaderboard — IIT Madras | CIL-CSE</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* Big-Screen Exhibition TV / Projector Dark Maroon & Gold Theme */
+    body.tv-mode {
+      background: radial-gradient(circle at top right, #5C141B 0%, #24070A 55%, #140406 100%);
+      color: #FFFFFF;
+    }
+
+    .tv-login-card {
+      max-width: 440px;
+      margin: 48px auto;
+      background: #FFFFFF;
+      color: var(--text-main);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .tv-login-card h2 {
+      font-family: var(--font-academic);
+      color: var(--iitm-maroon-dark);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .tv-header {
+      background: rgba(20, 4, 6, 0.72);
+      backdrop-filter: blur(10px);
+      border-bottom: 3px solid var(--iitm-gold);
+      padding: 12px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tv-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tv-select {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(253, 230, 138, 0.4);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .tv-select option {
+      background: #2E090D;
+      color: #FFFFFF;
+    }
+
+    .tv-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(234, 179, 8, 0.18);
+      border: 1px solid rgba(234, 179, 8, 0.5);
+      color: #FEF08A;
+      font-size: 0.84rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tv-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .tv-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    /* Dynamic 100% Full-Width vs 70/30 Dynamic-QR Split Workspace */
+    .tv-stage {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 22px 26px 32px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .tv-stage.with-dynamic-qr {
+      grid-template-columns: minmax(0, 1fr) 360px;
+    }
+
+    /* Top 3 Podium Cards */
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .podium-card {
+      border-radius: 18px;
+      padding: 20px 18px;
+      text-align: center;
+      position: relative;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .podium-card.rank-1 {
+      background: linear-gradient(145deg, rgba(234, 179, 8, 0.28), rgba(180, 83, 9, 0.18));
+      border-color: var(--iitm-gold);
+    }
+
+    .podium-card.rank-2 {
+      background: linear-gradient(145deg, rgba(226, 232, 240, 0.2), rgba(148, 163, 184, 0.12));
+      border-color: #CBD5E1;
+    }
+
+    .podium-card.rank-3 {
+      background: linear-gradient(145deg, rgba(251, 146, 60, 0.22), rgba(154, 52, 18, 0.14));
+      border-color: #FB923C;
+    }
+
+    .podium-medal { font-size: 2.3rem; line-height: 1; margin-bottom: 6px; }
+
+    .podium-name {
+      font-family: var(--font-academic);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .podium-meta {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin: 4px 0 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .podium-score-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.32);
+      font-weight: 800;
+      font-size: 1rem;
+      color: #FEF08A;
+    }
+
+    /* Full Rankings Table */
+    .tv-board-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .tv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1.04rem;
+    }
+
+    .tv-table th {
+      text-align: left;
+      padding: 14px 18px;
+      background: rgba(123, 30, 30, 0.85);
+      color: #FDE68A;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      border-bottom: 2px solid var(--iitm-gold);
+    }
+
+    .tv-table td {
+      padding: 13px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      color: #F8FAFC;
+    }
+
+    .tv-table tr:nth-child(even) td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tv-table tr.fresh-flash td {
+      animation: rowGlow 1.8s ease;
+    }
+
+    @keyframes rowGlow {
+      0% { background: rgba(234, 179, 8, 0.35); }
+      100% { background: transparent; }
+    }
+
+    .tv-score-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(5, 150, 105, 0.25);
+      border: 1px solid #34D399;
+      color: #A7F3D0;
+      font-weight: 800;
+    }
+
+    /* Right Side Panel: Synchronized Dynamic Rotating QR & 4-Digit PIN */
+    .tv-qr-panel {
+      background: linear-gradient(165deg, rgba(123, 30, 30, 0.92), rgba(46, 9, 13, 0.96));
+      border: 3px solid var(--iitm-gold);
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+      position: sticky;
+      top: 20px;
+    }
+
+    .tv-qr-panel h3 {
+      font-family: var(--font-academic);
+      font-size: 1.35rem;
+      color: #FFFFFF;
+      margin: 6px 0 4px;
+    }
+
+    .tv-qr-frame {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      padding: 16px;
+      border-radius: 18px;
+      margin: 14px 0;
+      min-width: 256px;
+      min-height: 256px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .tv-pin-box {
+      font-family: var(--font-academic);
+      font-size: 3.6rem;
+      font-weight: 800;
+      letter-spacing: 10px;
+      color: var(--iitm-gold);
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(234, 179, 8, 0.6);
+      border-radius: 16px;
+      padding: 8px 18px 8px 28px;
+      display: inline-block;
+      margin: 6px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tv-pin-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .tv-pin-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #34D399, var(--iitm-gold));
+      transition: width 0.5s linear;
+    }
+
+    @media (max-width: 1080px) {
+      .tv-stage.with-dynamic-qr { grid-template-columns: 1fr; }
+      .podium-grid { grid-template-columns: 1fr; }
+      .tv-stage { padding: 16px; }
+    }
+  </style>
+</head>
+<body class="tv-mode">
+
+  <!-- LOGIN GATE (ADMIN-ONLY PROTECTION) -->
+  <section id="screen-tv-login" style="padding: 20px;">
+    <div class="tv-login-card">
+      <h2>📺 Live Leaderboard Display</h2>
+      <p style="text-align:center; color:var(--text-light); font-size:0.9rem; margin-bottom:20px;">
+        Authorized IIT Madras / CIL-CSE Admin login required to launch the big-screen leaderboard.
+      </p>
+
+      <form id="tv-login-form" novalidate>
+        <div class="field-group" style="margin-bottom:14px;">
+          <label for="tv-username">Admin Username</label>
+          <input id="tv-username" class="text-input" type="text" autocomplete="username" placeholder="e.g., admin" required />
+        </div>
+
+        <div class="field-group" style="margin-bottom:14px;">
+          <label for="tv-pin">5-Digit PIN</label>
+          <input id="tv-pin" class="text-input" type="password" inputmode="numeric" maxlength="5" autocomplete="current-password" placeholder="•••••" required />
+        </div>
+
+        <div class="turnstile-wrap">
+          <div id="tv-turnstile"></div>
+        </div>
+
+        <div id="tv-login-error" class="alert-box error hidden"></div>
+
+        <button id="btn-tv-login" type="submit" class="btn-primary full-width">
+          🚀 Launch Live Leaderboard
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- LIVE BIG-SCREEN DISPLAY -->
+  <section id="screen-tv-board" class="hidden">
+    <header class="tv-header">
+      <div class="brand-group">
+        <img id="tv-logo-iitm" class="logo-slot hidden" alt="IIT Madras Logo" />
+        <div id="tv-logo-fallback" class="logo-fallback">🏆</div>
+        <div class="brand-text">
+          <h1 id="tv-event-title" style="font-size:1.3rem;">IIT Madras | CIL-CSE Live Leaderboard</h1>
+          <span id="tv-event-subtitle" style="font-size:0.86rem;">Sustainable Mining, Geotechnics &amp; Clean Energy</span>
+        </div>
+        <img id="tv-logo-cil" class="logo-slot hidden" alt="CIL-CSE Logo" />
+      </div>
+
+      <div class="tv-controls">
+        <select id="tv-filter-topic" class="tv-select" aria-label="Filter by topic">
+          <option value="">All Topics</option>
+        </select>
+        <select id="tv-filter-aud" class="tv-select" aria-label="Filter by audience">
+          <option value="">All Profiles</option>
+        </select>
+        <span id="tv-completed-pill" class="tv-pill">👥 0 Completed</span>
+        <span id="tv-refresh-pill" class="tv-pill">🔄 15s</span>
+        <button id="btn-fullscreen" type="button" class="tv-btn">⛶ Fullscreen</button>
+        <button id="btn-tv-logout" type="button" class="tv-btn">🚪</button>
+      </div>
+    </header>
+
+    <main id="tv-stage" class="tv-stage">
+      <!-- Left / Full-Width Leaderboard Column -->
+      <div>
+        <div id="tv-podium" class="podium-grid"></div>
+
+        <div class="tv-board-card">
+          <div class="table-wrap">
+            <table class="tv-table">
+              <thead>
+                <tr>
+                  <th style="width:76px;">Rank</th>
+                  <th>Participant</th>
+                  <th>Institute / City</th>
+                  <th>Profile &amp; Topic</th>
+                  <th>Score</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="tv-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side Panel: Auto-Shown ONLY When Dynamic QR Mode Is Active -->
+      <aside id="tv-qr-panel" class="tv-qr-panel hidden">
+        <div class="hero-eyebrow" style="justify-content:center;">⚡ PLAY LIVE NOW</div>
+        <h3>Scan QR to Join</h3>
+        <p id="tv-qr-subtitle" style="font-size:0.86rem; color:#FDE68A;">PIN auto-fills on scan</p>
+
+        <div id="tv-qr-holder" class="tv-qr-frame"></div>
+
+        <div style="font-size:0.78rem; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; color:#FDE68A;">
+          Live 4-Digit Stall PIN
+        </div>
+        <div id="tv-pin-display" class="tv-pin-box">----</div>
+
+        <div class="tv-pin-track">
+          <div id="tv-pin-fill" class="tv-pin-fill" style="width:100%;"></div>
+        </div>
+        <div style="font-size:0.84rem; color:rgba(255,255,255,0.85);">
+          New QR &amp; PIN in <strong id="tv-pin-secs">--</strong>s
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <script src="./config.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    const CFG = window.APP_CONFIG || {};
+    const SESSION_KEY = "iitm_gt_admin_session_v1";
+    const QUIZ_BASE_URL = new URL("./", window.location.href).href;
+
+    const state = {
+      token: "",
+      turnstileToken: "",
+      turnstileWidgetId: null,
+      refreshSeconds: 15,
+      nextRefreshAtMs: Date.now() + 15000,
+      dynamicPin: null,
+      lastRenderedQrUrl: "",
+      prevKeySet: new Set(),
+      tickTimer: null,
+      fetching: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function buildHeaders() {
+      const key = String(CFG.SUPABASE_PUBLISHABLE_KEY || "").trim();
+      const headers = {
+        "apikey": key,
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      };
+      if (key.startsWith("eyJ")) headers["Authorization"] = "Bearer " + key;
+      return headers;
+    }
+
+    async function callRpc(rpcName, params) {
+      const url = CFG.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/" + rpcName;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: buildHeaders(),
+        body: JSON.stringify(params || {})
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || data.error || "Server error");
+      return data;
+    }
+
+    async function callEdge(fnName, payload) {
+      const url = CFG.SUPABASE_URL.replace(/\/+$/, "") + "/functions/v1/" + fnName;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: buildHeaders(),
+        body: JSON.stringify(payload || {})
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) throw new Error(data.error || data.message || "Request failed");
+      return data;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    function initLogos() {
+      const folder = CFG.IMAGES_FOLDER || "./images/";
+      if (CFG.IITM_LOGO_FILE) {
+        const img = $("tv-logo-iitm");
+        img.onload = () => { img.classList.remove("hidden"); $("tv-logo-fallback").classList.add("hidden"); };
+        img.src = folder + encodeURIComponent(CFG.IITM_LOGO_FILE);
+      }
+      if (CFG.CIL_LOGO_FILE) {
+        const img2 = $("tv-logo-cil");
+        img2.onload = () => img2.classList.remove("hidden");
+        img2.src = folder + encodeURIComponent(CFG.CIL_LOGO_FILE);
+      }
+    }
+
+    function initTurnstile() {
+      const tryRender = () => {
+        if (window.turnstile && $("tv-turnstile")) {
+          if (state.turnstileWidgetId !== null) return;
+          state.turnstileWidgetId = window.turnstile.render("#tv-turnstile", {
+            sitekey: CFG.TURNSTILE_SITE_KEY,
+            theme: "light",
+            callback: (t) => { state.turnstileToken = t; },
+            "expired-callback": () => { state.turnstileToken = ""; },
+            "error-callback": () => { state.turnstileToken = ""; }
+          });
+        } else {
+          setTimeout(tryRender, 250);
+        }
+      };
+      tryRender();
+    }
+
+    function resetTurnstile() {
+      state.turnstileToken = "";
+      if (window.turnstile && state.turnstileWidgetId !== null) {
+        try { window.turnstile.reset(state.turnstileWidgetId); } catch (_) {}
+      }
+    }
+
+    function forceLogout(msg) {
+      clearInterval(state.tickTimer);
+      state.token = "";
+      sessionStorage.removeItem(SESSION_KEY);
+      $("screen-tv-board").classList.add("hidden");
+      $("screen-tv-login").classList.remove("hidden");
+      resetTurnstile();
+      if (msg) {
+        $("tv-login-error").textContent = "⚠️ " + msg;
+        $("tv-login-error").classList.remove("hidden");
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      $("tv-login-error").classList.add("hidden");
+      const username = $("tv-username").value.trim().toLowerCase();
+      const pin = $("tv-pin").value.trim();
+
+      if (!username || !/^\d{4,5}$/.test(pin)) {
+        $("tv-login-error").textContent = "⚠️ Enter your admin username and 5-digit PIN.";
+        $("tv-login-error").classList.remove("hidden");
+        return;
+      }
+      if (!state.turnstileToken) {
+        $("tv-login-error").textContent = "⚠️ Please wait 2 seconds for security verification.";
+        $("tv-login-error").classList.remove("hidden");
+        return;
+      }
+
+      const btn = $("btn-tv-login");
+      btn.disabled = true;
+      btn.textContent = "⏳ Launching...";
+      try {
+        const res = await callEdge("admin-login", {
+          username,
+          pin,
+          turnstile_token: state.turnstileToken
+        });
+        state.token = res.admin_token;
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          token: res.admin_token,
+          admin: { username: res.username, display_name: res.display_name, role: res.role }
+        }));
+        $("tv-pin").value = "";
+        launchBoard();
+      } catch (err) {
+        $("tv-login-error").textContent = "⚠️ " + (err.message || "Login failed.");
+        $("tv-login-error").classList.remove("hidden");
+        resetTurnstile();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Launch Live Leaderboard";
+      }
+    }
+
+    async function populateFilters() {
+      try {
+        const cfg = await callRpc("get_public_config", {});
+        const topSel = $("tv-filter-topic");
+        const audSel = $("tv-filter-aud");
+        (cfg.active_topics || []).forEach((t) => {
+          const opt = document.createElement("option");
+          opt.value = t;
+          opt.textContent = "📘 " + t;
+          topSel.appendChild(opt);
+        });
+        (cfg.active_audiences || []).forEach((a) => {
+          const opt = document.createElement("option");
+          opt.value = a;
+          opt.textContent = "👤 " + a;
+          audSel.appendChild(opt);
+        });
+      } catch (_) {}
+    }
+
+    function renderDynamicQrPanel(pinObj, accessMode) {
+      const stage = $("tv-stage");
+      const panel = $("tv-qr-panel");
+
+      if (!pinObj || !pinObj.current_pin) {
+        // Static / Manual / Open mode -> Show ONLY full-width Live Leaderboard
+        stage.classList.remove("with-dynamic-qr");
+        panel.classList.add("hidden");
+        state.dynamicPin = null;
+        return;
+      }
+
+      // Dynamic QR Mode -> Split screen with live rotating QR & 4-digit PIN
+      stage.classList.add("with-dynamic-qr");
+      panel.classList.remove("hidden");
+      $("tv-qr-subtitle").textContent =
+        accessMode === "BOTH"
+          ? "Scan QR + check in at desk"
+          : "Scan live QR or enter PIN to start";
+
+      $("tv-pin-display").textContent = pinObj.current_pin;
+      state.dynamicPin = {
+        pin: pinObj.current_pin,
+        rotationSec: pinObj.rotation_seconds || 90,
+        expiresAtMs: Date.now() + ((pinObj.seconds_remaining || 30) * 1000)
+      };
+
+      const targetUrl = QUIZ_BASE_URL + "?pin=" + pinObj.current_pin;
+      if (state.lastRenderedQrUrl !== targetUrl) {
+        state.lastRenderedQrUrl = targetUrl;
+        const holder = $("tv-qr-holder");
+        holder.innerHTML = "";
+        if (typeof QRCode !== "undefined") {
+          new QRCode(holder, {
+            text: targetUrl,
+            width: 224,
+            height: 224,
+            colorDark: "#2E090D",
+            colorLight: "#FFFFFF",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      }
+    }
+
+    function renderLeaderboardEntries(entries) {
+      const podium = $("tv-podium");
+      const tbody = $("tv-tbody");
+      podium.innerHTML = "";
+      tbody.innerHTML = "";
+
+      if (!entries || entries.length === 0) {
+        podium.classList.add("hidden");
+        tbody.innerHTML =
+          '<tr><td colspan="6" style="text-align:center; padding:44px; color:rgba(255,255,255,0.7); font-size:1.1rem;">' +
+          '⏳ Waiting for the first quiz submissions — scores will appear here live!</td></tr>';
+        return;
+      }
+
+      // Top 3 Podium Cards
+      const top3 = entries.slice(0, 3);
+      podium.classList.remove("hidden");
+      const medals = ["🥇", "🥈", "🥉"];
+      top3.forEach((e, i) => {
+        const loc = [e.affiliation, e.city].filter(Boolean).join(", ");
+        const card = document.createElement("div");
+        card.className = "podium-card rank-" + (i + 1);
+        card.innerHTML =
+          '<div class="podium-medal">' + medals[i] + '</div>' +
+          '<div class="podium-name">' + escapeHtml(e.name) + '</div>' +
+          '<div class="podium-meta">' + escapeHtml(loc || e.topic) + '</div>' +
+          '<div class="podium-score-row">⭐ ' + escapeHtml(e.score) + ' pts &nbsp;•&nbsp; ⏱️ ' + formatMMSS(e.time_taken_sec) + '</div>';
+        podium.appendChild(card);
+      });
+
+      // Full Ranked Table (Smoothly highlights newly arrived entries)
+      const nextKeySet = new Set();
+      entries.forEach((e) => {
+        const key = e.name + "|" + e.score + "|" + e.time_taken_sec + "|" + e.submitted_at;
+        nextKeySet.add(key);
+        const isFresh = state.prevKeySet.size > 0 && !state.prevKeySet.has(key);
+        const loc = [e.affiliation, e.city].filter(Boolean).join(", ");
+        const rankDisplay = e.rank === 1 ? "🥇 1" : e.rank === 2 ? "🥈 2" : e.rank === 3 ? "🥉 3" : ("#" + e.rank);
+
+        const tr = document.createElement("tr");
+        if (isFresh) tr.className = "fresh-flash";
+        tr.innerHTML =
+          '<td><strong>' + rankDisplay + '</strong></td>' +
+          '<td><strong>' + escapeHtml(e.name) + '</strong></td>' +
+          '<td>' + escapeHtml(loc || "—") + '</td>' +
+          '<td><span style="color:#FDE68A; font-weight:700;">' + escapeHtml(e.audience) + '</span> • ' + escapeHtml(e.topic) + '</td>' +
+          '<td><span class="tv-score-pill">' + escapeHtml(e.score) + '</span> <small style="color:rgba(255,255,255,0.7);">(' + e.correct_count + '/' + e.total_questions + ')</small></td>' +
+          '<td style="font-variant-numeric:tabular-nums;">⏱️ ' + formatMMSS(e.time_taken_sec) + '</td>';
+        tbody.appendChild(tr);
+      });
+      state.prevKeySet = nextKeySet;
+    }
+
+    async function refreshBoard() {
+      if (!state.token || state.fetching) return;
+      state.fetching = true;
+      try {
+        const res = await callRpc("admin_get_leaderboard", {
+          p_admin_token: state.token,
+          p_topic: $("tv-filter-topic").value || null,
+          p_audience: $("tv-filter-aud").value || null
+        });
+
+        if (res.error === "UNAUTHORIZED") {
+          forceLogout("Session expired or revoked. Please sign in again.");
+          return;
+        }
+        if (res.error) return;
+
+        $("tv-event-title").textContent = res.event_title || "IIT Madras | CIL-CSE Leaderboard";
+        $("tv-event-subtitle").textContent = res.event_subtitle || "Live Exhibition Rankings";
+        $("tv-completed-pill").textContent = "👥 " + (res.total_completed || 0) + " Completed";
+
+        state.refreshSeconds = Math.max(5, Number(res.refresh_seconds) || 15);
+        state.nextRefreshAtMs = Date.now() + (state.refreshSeconds * 1000);
+
+        renderLeaderboardEntries(res.entries || []);
+        renderDynamicQrPanel(res.dynamic_pin, res.access_mode);
+      } catch (_) {
+        // Retry on next cycle automatically
+        state.nextRefreshAtMs = Date.now() + 5000;
+      } finally {
+        state.fetching = false;
+      }
+    }
+
+    function launchBoard() {
+      $("screen-tv-login").classList.add("hidden");
+      $("screen-tv-board").classList.remove("hidden");
+      populateFilters();
+      refreshBoard();
+
+      clearInterval(state.tickTimer);
+      state.tickTimer = setInterval(() => {
+        const now = Date.now();
+        const refLeft = Math.max(0, Math.ceil((state.nextRefreshAtMs - now) / 1000));
+        $("tv-refresh-pill").textContent = "🔄 " + refLeft + "s";
+
+        let needsImmediateRefresh = refLeft <= 0;
+
+        if (state.dynamicPin) {
+          const pinLeft = Math.max(0, Math.ceil((state.dynamicPin.expiresAtMs - now) / 1000));
+          $("tv-pin-secs").textContent = pinLeft;
+          const pct = Math.min(100, (pinLeft / state.dynamicPin.rotationSec) * 100);
+          $("tv-pin-fill").style.width = pct + "%";
+          if (pinLeft <= 0) needsImmediateRefresh = true;
+        }
+
+        if (needsImmediateRefresh) refreshBoard();
+      }, 500);
+    }
+
+    function bindEvents() {
+      $("tv-login-form").addEventListener("submit", handleLogin);
+      $("tv-filter-topic").addEventListener("change", refreshBoard);
+      $("tv-filter-aud").addEventListener("change", refreshBoard);
+
+      $("btn-fullscreen").addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      });
+
+      $("btn-tv-logout").addEventListener("click", async () => {
+        try { await callRpc("admin_logout", { p_admin_token: state.token }); } catch (_) {}
+        forceLogout("");
+      });
+    }
+
+    function bootstrap() {
+      initLogos();
+      bindEvents();
+      initTurnstile();
+
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+        if (saved && saved.token) {
+          state.token = saved.token;
+          launchBoard();
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener("DOMContentLoaded", bootstrap);
+  })();
+  </script>
+</body>
+</html>

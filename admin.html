@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7B1E1E" />
+  <title>Admin Portal — IIT Madras | CIL-CSE Quiz</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* Admin Portal Specific Layout & High-Speed Queue Styling */
+    .login-card {
+      max-width: 440px;
+      margin: 34px auto;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 32px 28px;
+    }
+
+    .login-card h2 {
+      font-family: var(--font-academic);
+      color: var(--iitm-maroon-dark);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .login-sub {
+      text-align: center;
+      color: var(--text-light);
+      font-size: 0.9rem;
+      margin-bottom: 22px;
+    }
+
+    .admin-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .role-badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .role-badge.super {
+      background: var(--iitm-gold);
+      color: var(--iitm-maroon-deep);
+    }
+
+    .role-badge.volunteer {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-hdr {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .btn-hdr:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .btn-hdr.gold {
+      background: var(--iitm-gold);
+      color: var(--iitm-maroon-deep);
+      border-color: var(--iitm-gold);
+    }
+
+    .btn-hdr.gold:hover { background: #FACC15; }
+
+    /* KPI Stats Bar */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-tile strong {
+      display: block;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--iitm-maroon-dark);
+      line-height: 1.15;
+    }
+
+    .stat-tile span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stat-tile.pending-tile strong { color: var(--amber); }
+    .stat-tile.playing-tile strong { color: var(--green); }
+
+    /* SUPER_ADMIN Control Panel */
+    .super-panel {
+      background: linear-gradient(135deg, #FFFDF7 0%, #FEF9E7 100%);
+      border: 2px solid var(--iitm-gold);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-btn:hover { border-color: var(--iitm-maroon); }
+
+    .mode-btn.active {
+      background: var(--iitm-maroon);
+      border-color: var(--iitm-maroon-dark);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(123, 30, 30, 0.25);
+    }
+
+    /* Queue Toolbar */
+    .queue-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+    }
+
+    .queue-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      min-width: 240px;
+      min-height: 42px;
+      padding: 8px 14px;
+      font-size: 15px;
+    }
+
+    .sort-select {
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.8px solid var(--border-strong);
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: #FFFFFF;
+      color: var(--text-main);
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border-radius: 10px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .view-toggle button {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: var(--font-ui);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .view-toggle button.active {
+      background: #FFFFFF;
+      color: var(--iitm-maroon-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Bulk Actions Bar */
+    .bulk-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      margin-bottom: 16px;
+    }
+
+    .bulk-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-family: var(--font-ui);
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.12s;
+    }
+
+    .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-allow { background: var(--green); color: #FFFFFF; }
+    .btn-allow:hover:not(:disabled) { background: #047857; }
+    .btn-reject { background: var(--red-bg); color: var(--red); border: 1.5px solid var(--red-border); }
+    .btn-reject:hover:not(:disabled) { background: var(--red); color: #FFFFFF; }
+    .btn-allow-all { background: var(--iitm-maroon); color: #FFFFFF; }
+    .btn-reject-all { background: #991B1B; color: #FFFFFF; }
+
+    /* Token Pill & Expiry Bar */
+    .tok-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--iitm-maroon);
+      color: var(--iitm-gold);
+      font-family: var(--font-academic);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.8px;
+    }
+
+    .dup-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #92400E;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .exp-bar-wrap {
+      width: 96px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .exp-bar-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.5s linear;
+    }
+
+    .exp-bar-fill.warn { background: var(--amber); }
+    .exp-bar-fill.crit { background: var(--red); }
+
+    /* Table View */
+    .q-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .q-table th {
+      text-align: left;
+      padding: 11px 10px;
+      background: #FEF2F2;
+      color: var(--iitm-maroon-dark);
+      font-weight: 800;
+      border-bottom: 2px solid #FECACA;
+      white-space: nowrap;
+    }
+
+    .q-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .q-table tr.selected-row { background: #FFFBEB; }
+
+    .row-chk {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--iitm-maroon);
+      cursor: pointer;
+    }
+
+    /* Touch-Friendly Grid View */
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .q-card {
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+
+    .q-card.selected-row {
+      border-color: var(--iitm-gold);
+      background: #FFFDF5;
+    }
+
+    .q-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .q-card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .q-card-actions .btn-sm { justify-content: center; min-height: 44px; }
+
+    .empty-queue {
+      text-align: center;
+      padding: 46px 16px;
+      color: var(--text-light);
+    }
+
+    /* Fullscreen Stall QR & 4-Digit PIN Modal (Option Q2) */
+    .qr-modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(155deg, var(--iitm-maroon-deep) 0%, var(--iitm-maroon) 100%);
+      color: #FFFFFF;
+      border: 3px solid var(--iitm-gold);
+      border-radius: 24px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+
+    .qr-canvas-frame {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      padding: 16px;
+      border-radius: 18px;
+      margin: 16px 0;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+      min-width: 256px;
+      min-height: 256px;
+    }
+
+    .giant-pin {
+      font-family: var(--font-academic);
+      font-size: 3.4rem;
+      font-weight: 800;
+      letter-spacing: 10px;
+      color: var(--iitm-gold);
+      background: rgba(0, 0, 0, 0.25);
+      border: 2px solid rgba(234, 179, 8, 0.55);
+      border-radius: 14px;
+      padding: 8px 20px 8px 30px;
+      display: inline-block;
+      margin: 6px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pin-bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .pin-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #34D399, var(--iitm-gold));
+      transition: width 0.5s linear;
+    }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 95;
+      background: var(--iitm-maroon-deep);
+      color: #FFFFFF;
+      border: 1.5px solid var(--iitm-gold);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (max-width: 900px) {
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      .stats-strip .stat-tile:last-child { grid-column: 1 / -1; }
+      .search-input { min-width: 100%; width: 100%; }
+      .queue-panel { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP IIT MADRAS ADMIN HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <img id="hdr-logo-iitm" class="logo-slot hidden" alt="IIT Madras Logo" />
+        <div id="hdr-logo-fallback" class="logo-fallback">🛡️</div>
+        <div class="brand-text">
+          <h1 id="hdr-title">IIT Madras | Admin Command Center</h1>
+          <span id="hdr-sub">Multi-Volunteer Check-In &amp; Stall Controls</span>
+        </div>
+        <img id="hdr-logo-cil" class="logo-slot hidden" alt="CIL-CSE Logo" />
+      </div>
+
+      <div id="hdr-admin-bar" class="admin-header-actions hidden">
+        <span id="adm-user-label" style="font-size:0.84rem; font-weight:700; color:#FEF08A;"></span>
+        <span id="adm-role-badge" class="role-badge volunteer">VOLUNTEER</span>
+        <button id="btn-show-qr" type="button" class="btn-hdr gold">📱 Stall QR / PIN</button>
+        <a id="link-tv-lb" href="./leaderboard.html" target="_blank" rel="noopener" class="btn-hdr hidden">📺 TV Leaderboard</a>
+        <button id="btn-logout" type="button" class="btn-hdr">🚪 Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+
+    <!-- ======================================================================
+         SCREEN A: SERVER-AUTHENTICATED ADMIN / VOLUNTEER LOGIN
+         ====================================================================== -->
+    <section id="screen-login">
+      <div class="login-card">
+        <h2>🔐 Coordinator &amp; Volunteer Login</h2>
+        <p class="login-sub">Sign in with your username and 5-digit PIN from the Settings spreadsheet.</p>
+
+        <form id="login-form" novalidate>
+          <div class="field-group" style="margin-bottom:14px;">
+            <label for="inp-username">Username</label>
+            <input id="inp-username" class="text-input" type="text" autocomplete="username" placeholder="e.g., admin or vol1" required />
+          </div>
+
+          <div class="field-group" style="margin-bottom:14px;">
+            <label for="inp-admin-pin">5-Digit PIN</label>
+            <input id="inp-admin-pin" class="text-input" type="password" inputmode="numeric" maxlength="5" autocomplete="current-password" placeholder="•••••" required />
+          </div>
+
+          <div class="turnstile-wrap">
+            <div id="admin-turnstile"></div>
+          </div>
+
+          <div id="login-error" class="alert-box error hidden"></div>
+
+          <button id="btn-login" type="submit" class="btn-primary full-width">
+            🔓 Sign In to Portal
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN B: LIVE MULTI-VOLUNTEER APPROVAL QUEUE & STALL CONTROLS
+         ====================================================================== -->
+    <section id="screen-dashboard" class="hidden">
+
+      <!-- Live Counters -->
+      <div class="stats-strip">
+        <div class="stat-tile pending-tile">
+          <strong id="st-pending">0</strong>
+          <span>⏳ Waiting Queue</span>
+        </div>
+        <div class="stat-tile playing-tile">
+          <strong id="st-playing">0</strong>
+          <span>🎮 Playing Now</span>
+        </div>
+        <div class="stat-tile">
+          <strong id="st-today">0</strong>
+          <span>✅ Completed Today</span>
+        </div>
+        <div class="stat-tile">
+          <strong id="st-total">0</strong>
+          <span>📊 Total Completed</span>
+        </div>
+        <div class="stat-tile">
+          <strong id="st-unsynced">0</strong>
+          <span>☁️ Pending Sheet Sync</span>
+        </div>
+      </div>
+
+      <!-- SUPER_ADMIN Live Gatekeeper & Pause Controls -->
+      <div id="super-controls" class="super-panel hidden">
+        <div>
+          <div class="section-kicker" style="margin-bottom:8px;">⚡ Live 4-Mode Gatekeeper Switch (Super Admin)</div>
+          <div class="mode-pills" id="mode-pills">
+            <button type="button" class="mode-btn" data-mode="MANUAL_APPROVAL">🪪 Manual Approval (Static QR)</button>
+            <button type="button" class="mode-btn" data-mode="DYNAMIC_QR_PIN">🔑 Dynamic QR + 4-Digit PIN</button>
+            <button type="button" class="mode-btn" data-mode="BOTH">🔐 Both (Dynamic PIN + Manual)</button>
+            <button type="button" class="mode-btn" data-mode="OPEN">⚡ Open (Static QR Instant)</button>
+          </div>
+        </div>
+        <div>
+          <button id="btn-toggle-pause" type="button" class="btn-secondary">⏸️ Pause Quiz</button>
+        </div>
+      </div>
+
+      <!-- Approval Queue Container -->
+      <div class="queue-panel">
+        <div class="queue-toolbar">
+          <div class="toolbar-left">
+            <input id="inp-search" class="text-input search-input" type="search" placeholder="🔍 Search Token (#012), Name, Institute, Topic..." />
+            <select id="sel-sort" class="sort-select" aria-label="Sort queue">
+              <option value="expiring">⏱️ Expiring Soonest</option>
+              <option value="newest">🆕 Newest First</option>
+              <option value="alpha">🔤 Name (A → Z)</option>
+              <option value="token">🔢 Token #</option>
+            </select>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="view-toggle" role="group" aria-label="View format">
+              <button id="btn-view-table" type="button" class="active">📋 Table</button>
+              <button id="btn-view-grid" type="button">🗂️ Grid</button>
+            </div>
+            <button id="btn-sound" type="button" class="btn-secondary" style="min-height:40px; padding:6px 12px; font-size:0.82rem;">🔔 Alert: ON</button>
+            <button id="btn-refresh-now" type="button" class="btn-secondary" style="min-height:40px; padding:6px 12px; font-size:0.82rem;">🔄 Sync</button>
+          </div>
+        </div>
+
+        <!-- Bulk Actions -->
+        <div class="bulk-bar">
+          <div class="bulk-group">
+            <label style="display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:0.88rem; cursor:pointer;">
+              <input id="chk-select-all" type="checkbox" class="row-chk" />
+              Select Visible
+            </label>
+            <button id="btn-allow-sel" type="button" class="btn-sm btn-allow" disabled>✅ Allow Selected (<span id="cnt-sel-a">0</span>)</button>
+            <button id="btn-reject-sel" type="button" class="btn-sm btn-reject" disabled>❌ Reject Selected (<span id="cnt-sel-r">0</span>)</button>
+          </div>
+
+          <div id="super-bulk-group" class="bulk-group hidden">
+            <button id="btn-allow-all" type="button" class="btn-sm btn-allow-all">⚡ Allow All</button>
+            <button id="btn-reject-all" type="button" class="btn-sm btn-reject-all">🛑 Reject All</button>
+          </div>
+        </div>
+
+        <!-- Queue Mode Info Banner -->
+        <div id="queue-mode-hint" class="alert-box warn hidden" style="margin-bottom:14px;"></div>
+
+        <!-- Table View -->
+        <div id="wrap-table-view" class="table-wrap">
+          <table class="q-table">
+            <thead>
+              <tr>
+                <th style="width:40px;"></th>
+                <th>Token</th>
+                <th>Participant</th>
+                <th>Institute / City</th>
+                <th>Profile &amp; Topic</th>
+                <th>Expires In</th>
+                <th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="queue-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Grid View -->
+        <div id="wrap-grid-view" class="q-grid hidden"></div>
+
+        <!-- Empty State -->
+        <div id="queue-empty" class="empty-queue hidden">
+          <div style="font-size:2.4rem; margin-bottom:8px;">✨</div>
+          <strong style="font-size:1.05rem; color:var(--text-main);">No Pending Requests</strong>
+          <p style="font-size:0.9rem; margin-top:4px;">New stall visitors will appear here automatically every 3 seconds.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- OPTION Q2: BUILT-IN FULLSCREEN STALL QR / 4-DIGIT PIN MODAL -->
+  <div id="qr-modal" class="modal-backdrop hidden">
+    <div class="qr-modal-box">
+      <button id="btn-close-qr" type="button" class="lightbox-close" style="position:absolute; top:14px; right:14px; width:38px; height:38px; font-size:1.1rem;" aria-label="Close QR Modal">✕</button>
+      <div class="hero-eyebrow" style="justify-content:center;">📱 SCAN TO JOIN THE QUIZ</div>
+      <h2 id="qr-modal-title" style="font-family:var(--font-academic); font-size:1.35rem;">Live Stall Entry QR</h2>
+      <p id="qr-modal-mode-desc" style="font-size:0.86rem; color:#FDE68A; margin-top:4px;"></p>
+
+      <div id="qr-canvas-holder" class="qr-canvas-frame"></div>
+
+      <div id="qr-pin-section">
+        <div style="font-size:0.8rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:#FDE68A;">
+          Live 4-Digit Stall PIN
+        </div>
+        <div id="qr-giant-pin" class="giant-pin">----</div>
+        <div class="pin-bar-track">
+          <div id="qr-pin-bar" class="pin-bar-fill" style="width:100%;"></div>
+        </div>
+        <div style="font-size:0.84rem; color:rgba(255,255,255,0.88);">
+          Rotates automatically in <strong id="qr-pin-countdown">--</strong>s
+        </div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <button id="btn-copy-url" type="button" class="btn-hdr">📋 Copy Quiz URL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2-STEP BULK CONFIRMATION MODAL (FOR ALLOW ALL / REJECT ALL) -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 id="confirm-title">Confirm Action</h3>
+      <p id="confirm-desc" style="color:var(--text-muted); font-size:0.94rem;"></p>
+      <div class="modal-actions">
+        <button id="btn-confirm-cancel" type="button" class="btn-secondary">Cancel</button>
+        <button id="btn-confirm-ok" type="button" class="btn-primary" style="min-height:44px; padding:10px 20px;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast-bar hidden"></div>
+
+  <script src="./config.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    const CFG = window.APP_CONFIG || {};
+    const SESSION_KEY = "iitm_gt_admin_session_v1";
+    const QUIZ_BASE_URL = new URL("./", window.location.href).href;
+
+    const state = {
+      token: "",
+      admin: null,
+      settings: null,
+      queue: [],
+      fetchedAtMs: Date.now(),
+      selectedIds: new Set(),
+      knownIds: new Set(),
+      firstLoadDone: false,
+      viewMode: window.innerWidth < 768 ? "grid" : "table",
+      soundEnabled: true,
+      turnstileToken: "",
+      turnstileWidgetId: null,
+      pollTimer: null,
+      tickTimer: null,
+      qrModalOpen: false,
+      qrPinState: null,
+      qrLastRenderedUrl: "",
+      qrTickTimer: null,
+      pendingBulkAction: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // ========================================================================
+    // 1. HELPERS & SUPABASE API (2026 sb_publishable_ COMPLIANT)
+    // ========================================================================
+    function buildHeaders() {
+      const key = String(CFG.SUPABASE_PUBLISHABLE_KEY || "").trim();
+      const headers = {
+        "apikey": key,
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      };
+      if (key.startsWith("eyJ")) headers["Authorization"] = "Bearer " + key;
+      return headers;
+    }
+
+    async function callRpc(rpcName, params) {
+      const url = CFG.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/" + rpcName;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: buildHeaders(),
+        body: JSON.stringify(params || {})
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || data.error || "Server error");
+      return data;
+    }
+
+    async function callEdge(fnName, payload) {
+      const url = CFG.SUPABASE_URL.replace(/\/+$/, "") + "/functions/v1/" + fnName;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: buildHeaders(),
+        body: JSON.stringify(payload || {})
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) throw new Error(data.error || data.message || "Request failed");
+      return data;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function playNewVisitorChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1175, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.26);
+      } catch (_) {}
+    }
+
+    function initLogos() {
+      const folder = CFG.IMAGES_FOLDER || "./images/";
+      if (CFG.IITM_LOGO_FILE) {
+        const img = $("hdr-logo-iitm");
+        img.onload = () => { img.classList.remove("hidden"); $("hdr-logo-fallback").classList.add("hidden"); };
+        img.src = folder + encodeURIComponent(CFG.IITM_LOGO_FILE);
+      }
+      if (CFG.CIL_LOGO_FILE) {
+        const img2 = $("hdr-logo-cil");
+        img2.onload = () => img2.classList.remove("hidden");
+        img2.src = folder + encodeURIComponent(CFG.CIL_LOGO_FILE);
+      }
+    }
+
+    function initTurnstile() {
+      const tryRender = () => {
+        if (window.turnstile && $("admin-turnstile")) {
+          if (state.turnstileWidgetId !== null) return;
+          state.turnstileWidgetId = window.turnstile.render("#admin-turnstile", {
+            sitekey: CFG.TURNSTILE_SITE_KEY,
+            theme: "light",
+            callback: (t) => { state.turnstileToken = t; },
+            "expired-callback": () => { state.turnstileToken = ""; },
+            "error-callback": () => { state.turnstileToken = ""; }
+          });
+        } else {
+          setTimeout(tryRender, 250);
+        }
+      };
+      tryRender();
+    }
+
+    function resetTurnstile() {
+      state.turnstileToken = "";
+      if (window.turnstile && state.turnstileWidgetId !== null) {
+        try { window.turnstile.reset(state.turnstileWidgetId); } catch (_) {}
+      }
+    }
+
+    // ========================================================================
+    // 2. AUTHENTICATION & SESSION LIFECYCLE
+    // ========================================================================
+    function saveAuthSession() {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        token: state.token,
+        admin: state.admin
+      }));
+    }
+
+    function forceLogout(reasonMsg) {
+      clearInterval(state.pollTimer);
+      clearInterval(state.tickTimer);
+      clearInterval(state.qrTickTimer);
+      state.token = "";
+      state.admin = null;
+      state.queue = [];
+      state.selectedIds.clear();
+      state.firstLoadDone = false;
+      sessionStorage.removeItem(SESSION_KEY);
+
+      $("qr-modal").classList.add("hidden");
+      state.qrModalOpen = false;
+      $("screen-dashboard").classList.add("hidden");
+      $("hdr-admin-bar").classList.add("hidden");
+      $("screen-login").classList.remove("hidden");
+      resetTurnstile();
+
+      if (reasonMsg) {
+        $("login-error").textContent = "⚠️ " + reasonMsg;
+        $("login-error").classList.remove("hidden");
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      $("login-error").classList.add("hidden");
+
+      const username = $("inp-username").value.trim().toLowerCase();
+      const pin = $("inp-admin-pin").value.trim();
+
+      if (!username || !/^\d{4,5}$/.test(pin)) {
+        $("login-error").textContent = "⚠️ Enter a valid username and 4- or 5-digit PIN.";
+        $("login-error").classList.remove("hidden");
+        return;
+      }
+      if (!state.turnstileToken) {
+        $("login-error").textContent = "⚠️ Please wait 2 seconds for the security check to complete.";
+        $("login-error").classList.remove("hidden");
+        return;
+      }
+
+      const btn = $("btn-login");
+      btn.disabled = true;
+      btn.textContent = "⏳ Signing In...";
+
+      try {
+        const res = await callEdge("admin-login", {
+          username,
+          pin,
+          turnstile_token: state.turnstileToken
+        });
+        state.token = res.admin_token;
+        state.admin = {
+          username: res.username,
+          display_name: res.display_name,
+          role: res.role
+        };
+        saveAuthSession();
+        $("inp-admin-pin").value = "";
+        enterDashboard();
+      } catch (err) {
+        $("login-error").textContent = "⚠️ " + (err.message || "Login failed.");
+        $("login-error").classList.remove("hidden");
+        resetTurnstile();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔓 Sign In to Portal";
+      }
+    }
+
+    function enterDashboard() {
+      $("screen-login").classList.add("hidden");
+      $("screen-dashboard").classList.remove("hidden");
+      $("hdr-admin-bar").classList.remove("hidden");
+
+      const isSuper = state.admin.role === "SUPER_ADMIN";
+      $("adm-user-label").textContent = "👤 " + state.admin.display_name;
+      const rb = $("adm-role-badge");
+      rb.textContent = isSuper ? "SUPER ADMIN" : "VOLUNTEER";
+      rb.className = "role-badge " + (isSuper ? "super" : "volunteer");
+
+      $("super-controls").classList.toggle("hidden", !isSuper);
+      $("super-bulk-group").classList.toggle("hidden", !isSuper);
+      $("link-tv-lb").classList.toggle("hidden", !isSuper);
+
+      applyViewToggleUI();
+      fetchDashboard();
+
+      clearInterval(state.pollTimer);
+      clearInterval(state.tickTimer);
+      state.pollTimer = setInterval(fetchDashboard, 3000);
+      state.tickTimer = setInterval(updateLiveExpiryBars, 1000);
+    }
+
+    // ========================================================================
+    // 3. DASHBOARD POLLING, FILTERING, SORTING & RENDERING
+    // ========================================================================
+    async function fetchDashboard() {
+      if (!state.token) return;
+      try {
+        const res = await callRpc("admin_get_dashboard", { p_admin_token: state.token });
+        if (res.error === "UNAUTHORIZED") {
+          forceLogout("Session expired or PIN changed by coordinator. Please sign in again.");
+          return;
+        }
+        if (res.error) return;
+
+        state.admin = res.admin;
+        state.settings = res.settings;
+        state.fetchedAtMs = Date.now();
+        const incoming = Array.isArray(res.pending_queue) ? res.pending_queue : [];
+
+        // Detect brand-new waiting visitors for audio alert
+        let hasNew = false;
+        const activeIdSet = new Set();
+        incoming.forEach((item) => {
+          activeIdSet.add(item.id);
+          if (state.firstLoadDone && !state.knownIds.has(item.id)) {
+            hasNew = true;
+          }
+        });
+        state.knownIds = activeIdSet;
+        state.firstLoadDone = true;
+        if (hasNew) playNewVisitorChime();
+
+        // Prune selected checkboxes that were already handled by another volunteer
+        for (const id of Array.from(state.selectedIds)) {
+          if (!activeIdSet.has(id)) state.selectedIds.delete(id);
+        }
+
+        state.queue = incoming;
+        renderStatsAndControls(res.stats || {}, res.settings || {});
+        renderQueue();
+      } catch (_) {
+        // Transient network hiccup — next 3s tick recovers automatically
+      }
+    }
+
+    function renderStatsAndControls(stats, settings) {
+      $("st-pending").textContent = stats.pending_count ?? 0;
+      $("st-playing").textContent = stats.active_playing ?? 0;
+      $("st-today").textContent = stats.completed_today ?? 0;
+      $("st-total").textContent = stats.completed_total ?? 0;
+      $("st-unsynced").textContent = stats.unsynced_count ?? 0;
+
+      if (settings.event_title) {
+        $("hdr-title").textContent = settings.event_title + " — Admin";
+      }
+
+      // Highlight active Gatekeeper mode
+      document.querySelectorAll("#mode-pills .mode-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === settings.access_mode);
+      });
+
+      const pauseBtn = $("btn-toggle-pause");
+      if (settings.quiz_paused) {
+        pauseBtn.textContent = "▶️ Resume Quiz";
+        pauseBtn.classList.add("btn-mark-active");
+      } else {
+        pauseBtn.textContent = "⏸️ Pause Quiz";
+        pauseBtn.classList.remove("btn-mark-active");
+      }
+
+      // Helpful banner when queue isn't required by current Access Mode
+      const hint = $("queue-mode-hint");
+      if (settings.access_mode === "DYNAMIC_QR_PIN") {
+        hint.textContent = "🔑 Mode is DYNAMIC QR + PIN: Visitors entering the live 4-digit PIN start automatically without needing manual approval.";
+        hint.classList.remove("hidden");
+      } else if (settings.access_mode === "OPEN") {
+        hint.textContent = "⚡ Mode is OPEN: Anyone scanning the static QR starts immediately without manual approval.";
+        hint.classList.remove("hidden");
+      } else {
+        hint.classList.add("hidden");
+      }
+    }
+
+    function getFilteredSortedQueue() {
+      const q = $("inp-search").value.trim().toLowerCase();
+      const sortBy = $("sel-sort").value;
+
+      let list = state.queue.filter((item) => {
+        if (!q) return true;
+        const hay = [
+          item.token_display,
+          String(item.token_num),
+          item.name,
+          item.affiliation,
+          item.city,
+          item.topic,
+          item.audience
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      list.sort((a, b) => {
+        if (sortBy === "alpha") return String(a.name).localeCompare(String(b.name));
+        if (sortBy === "newest") return new Date(b.requested_at) - new Date(a.requested_at);
+        if (sortBy === "token") return (a.token_num || 0) - (b.token_num || 0);
+        // Default: expiring soonest first
+        return (a.seconds_left || 0) - (b.seconds_left || 0);
+      });
+      return list;
+    }
+
+    function computeRemainingSec(item) {
+      const elapsed = Math.floor((Date.now() - state.fetchedAtMs) / 1000);
+      return Math.max(0, (item.seconds_left || 0) - elapsed);
+    }
+
+    function renderQueue() {
+      const list = getFilteredSortedQueue();
+      const totalTimeout = (state.settings && state.settings.lobby_timeout_seconds) || 120;
+
+      $("queue-empty").classList.toggle("hidden", list.length > 0);
+      $("wrap-table-view").classList.toggle("hidden", list.length === 0 || state.viewMode !== "table");
+      $("wrap-grid-view").classList.toggle("hidden", list.length === 0 || state.viewMode !== "grid");
+
+      // Update bulk counters
+      const selCount = state.selectedIds.size;
+      $("cnt-sel-a").textContent = selCount;
+      $("cnt-sel-r").textContent = selCount;
+      $("btn-allow-sel").disabled = selCount === 0;
+      $("btn-reject-sel").disabled = selCount === 0;
+      $("btn-allow-all").disabled = state.queue.length === 0;
+      $("btn-reject-all").disabled = state.queue.length === 0;
+      $("chk-select-all").checked = list.length > 0 && list.every((i) => state.selectedIds.has(i.id));
+
+      if (state.viewMode === "table") {
+        const tbody = $("queue-tbody");
+        tbody.innerHTML = "";
+        list.forEach((item) => {
+          const left = computeRemainingSec(item);
+          const pct = Math.min(100, Math.round((left / totalTimeout) * 100));
+          const barCls = left <= 20 ? "crit" : left <= 45 ? "warn" : "";
+          const checked = state.selectedIds.has(item.id);
+          const loc = [item.affiliation, item.city].filter(Boolean).join(", ");
+
+          const tr = document.createElement("tr");
+          if (checked) tr.className = "selected-row";
+          tr.dataset.id = item.id;
+          tr.innerHTML =
+            '<td><input type="checkbox" class="row-chk" data-chk="' + item.id + '" ' + (checked ? "checked" : "") + ' /></td>' +
+            '<td><span class="tok-pill">' + escapeHtml(item.token_display) + '</span></td>' +
+            '<td><strong>' + escapeHtml(item.name) + '</strong>' +
+              (item.is_flagged_duplicate ? '<span class="dup-tag">⚠️ Repeat</span>' : '') +
+            '</td>' +
+            '<td>' + escapeHtml(loc || "—") + '</td>' +
+            '<td><span class="opt-tag">' + escapeHtml(item.audience) + '</span> <strong style="font-size:0.86rem;">' + escapeHtml(item.topic) + '</strong></td>' +
+            '<td><strong data-exp-txt="' + item.id + '">' + left + 's</strong>' +
+              '<div class="exp-bar-wrap"><div class="exp-bar-fill ' + barCls + '" data-exp-bar="' + item.id + '" style="width:' + pct + '%;"></div></div>' +
+            '</td>' +
+            '<td style="text-align:right; white-space:nowrap;">' +
+              '<button type="button" class="btn-sm btn-allow" data-allow="' + item.id + '">✅ Allow</button> ' +
+              '<button type="button" class="btn-sm btn-reject" data-reject="' + item.id + '">❌</button>' +
+            '</td>';
+          tbody.appendChild(tr);
+        });
+      } else {
+        const grid = $("wrap-grid-view");
+        grid.innerHTML = "";
+        list.forEach((item) => {
+          const left = computeRemainingSec(item);
+          const pct = Math.min(100, Math.round((left / totalTimeout) * 100));
+          const barCls = left <= 20 ? "crit" : left <= 45 ? "warn" : "";
+          const checked = state.selectedIds.has(item.id);
+          const loc = [item.affiliation, item.city].filter(Boolean).join(", ");
+
+          const card = document.createElement("div");
+          card.className = "q-card" + (checked ? " selected-row" : "");
+          card.innerHTML =
+            '<div class="q-card-top">' +
+              '<label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">' +
+                '<input type="checkbox" class="row-chk" data-chk="' + item.id + '" ' + (checked ? "checked" : "") + ' />' +
+                '<span class="tok-pill">' + escapeHtml(item.token_display) + '</span>' +
+              '</label>' +
+              '<div style="text-align:right;">' +
+                '<strong data-exp-txt="' + item.id + '" style="font-size:0.88rem;">' + left + 's left</strong>' +
+                '<div class="exp-bar-wrap"><div class="exp-bar-fill ' + barCls + '" data-exp-bar="' + item.id + '" style="width:' + pct + '%;"></div></div>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<strong style="font-size:1.05rem;">' + escapeHtml(item.name) + '</strong>' +
+              (item.is_flagged_duplicate ? '<span class="dup-tag">⚠️ Repeat</span>' : '') +
+              '<div style="font-size:0.86rem; color:var(--text-muted); margin-top:2px;">' + escapeHtml(loc || "No institute provided") + '</div>' +
+              '<div style="font-size:0.84rem; color:var(--iitm-maroon); font-weight:700; margin-top:4px;">' + escapeHtml(item.audience) + ' • ' + escapeHtml(item.topic) + '</div>' +
+            '</div>' +
+            '<div class="q-card-actions">' +
+              '<button type="button" class="btn-sm btn-allow" data-allow="' + item.id + '">✅ Allow</button>' +
+              '<button type="button" class="btn-sm btn-reject" data-reject="' + item.id + '">❌ Reject</button>' +
+            '</div>';
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    function updateLiveExpiryBars() {
+      if (!state.queue.length) return;
+      const totalTimeout = (state.settings && state.settings.lobby_timeout_seconds) || 120;
+      state.queue.forEach((item) => {
+        const left = computeRemainingSec(item);
+        const pct = Math.min(100, Math.round((left / totalTimeout) * 100));
+        const txtEl = document.querySelector('[data-exp-txt="' + item.id + '"]');
+        const barEl = document.querySelector('[data-exp-bar="' + item.id + '"]');
+        if (txtEl) txtEl.textContent = state.viewMode === "grid" ? (left + "s left") : (left + "s");
+        if (barEl) {
+          barEl.style.width = pct + "%";
+          barEl.className = "exp-bar-fill " + (left <= 20 ? "crit" : left <= 45 ? "warn" : "");
+        }
+      });
+    }
+
+    // ========================================================================
+    // 4. APPROVE / REJECT / MODE SWITCH ACTIONS
+    // ========================================================================
+    async function runDecision(action, ids) {
+      try {
+        const res = await callRpc("admin_decide_sessions", {
+          p_admin_token: state.token,
+          p_action: action,
+          p_session_ids: ids || []
+        });
+        if (res.error === "UNAUTHORIZED") {
+          forceLogout("Session expired. Please sign in again.");
+          return;
+        }
+        if (res.error) {
+          showToast("⚠️ " + res.error);
+          return;
+        }
+        if (ids && ids.length) ids.forEach((id) => state.selectedIds.delete(id));
+        if (action === "APPROVE_ALL" || action === "REJECT_ALL") state.selectedIds.clear();
+
+        const label = action.startsWith("APPROVE") ? "✅ Approved" : "❌ Rejected";
+        showToast(label + " " + (res.processed || 0) + " participant(s).");
+        fetchDashboard();
+      } catch (err) {
+        showToast("⚠️ Action failed: " + err.message);
+      }
+    }
+
+    async function updateGatekeeper(newMode, newPaused) {
+      try {
+        const res = await callRpc("admin_update_controls", {
+          p_admin_token: state.token,
+          p_access_mode: newMode,
+          p_quiz_paused: newPaused
+        });
+        if (res.error === "UNAUTHORIZED") {
+          forceLogout("Session expired. Please sign in again.");
+          return;
+        }
+        if (res.error) {
+          showToast("⚠️ " + res.error);
+          return;
+        }
+        showToast(newMode ? ("⚡ Switched mode to " + newMode) : (newPaused ? "⏸️ Quiz Paused" : "▶️ Quiz Resumed"));
+        await fetchDashboard();
+        if (state.qrModalOpen) refreshQrPinModal();
+      } catch (err) {
+        showToast("⚠️ Update failed: " + err.message);
+      }
+    }
+
+    // ========================================================================
+    // 5. OPTION Q2: BUILT-IN FULLSCREEN STALL QR & 4-DIGIT PIN MODAL
+    // ========================================================================
+    function renderQrSvgOrCanvas(targetUrl) {
+      if (state.qrLastRenderedUrl === targetUrl) return;
+      state.qrLastRenderedUrl = targetUrl;
+      const holder = $("qr-canvas-holder");
+      holder.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(holder, {
+          text: targetUrl,
+          width: 230,
+          height: 230,
+          colorDark: "#2E090D",
+          colorLight: "#FFFFFF",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        holder.innerHTML = '<div style="color:#4A0E14; font-weight:700; padding:20px;">QR library offline.<br>Share PIN directly.</div>';
+      }
+    }
+
+    async function refreshQrPinModal() {
+      try {
+        const res = await callRpc("admin_get_rotating_pin", { p_admin_token: state.token });
+        if (res.error === "UNAUTHORIZED") {
+          forceLogout("Session expired.");
+          return;
+        }
+        if (res.error) return;
+
+        const isDynamic = res.access_mode === "DYNAMIC_QR_PIN" || res.access_mode === "BOTH";
+        state.qrPinState = {
+          pin: res.current_pin,
+          rotationSec: res.rotation_seconds || 90,
+          expiresAtMs: Date.now() + ((res.seconds_remaining || 30) * 1000),
+          isDynamic,
+          accessMode: res.access_mode
+        };
+
+        if (isDynamic) {
+          $("qr-modal-title").textContent = "Live Rotating Stall QR & PIN";
+          $("qr-modal-mode-desc").textContent =
+            res.access_mode === "BOTH"
+              ? "Mode: Dynamic PIN + Manual Volunteer Approval"
+              : "Mode: Dynamic QR + 4-Digit PIN (Instant Start)";
+          $("qr-pin-section").classList.remove("hidden");
+          $("qr-giant-pin").textContent = res.current_pin;
+          renderQrSvgOrCanvas(QUIZ_BASE_URL + "?pin=" + res.current_pin);
+        } else {
+          $("qr-modal-title").textContent = "Static Stall Entry QR";
+          $("qr-modal-mode-desc").textContent =
+            res.access_mode === "OPEN"
+              ? "Mode: Open Instant Entry (No PIN required)"
+              : "Mode: Manual Volunteer Check-In (No PIN required)";
+          $("qr-pin-section").classList.add("hidden");
+          renderQrSvgOrCanvas(QUIZ_BASE_URL);
+        }
+      } catch (_) {}
+    }
+
+    function openQrModal() {
+      state.qrModalOpen = true;
+      state.qrLastRenderedUrl = "";
+      $("qr-modal").classList.remove("hidden");
+      refreshQrPinModal();
+
+      clearInterval(state.qrTickTimer);
+      state.qrTickTimer = setInterval(() => {
+        if (!state.qrModalOpen || !state.qrPinState || !state.qrPinState.isDynamic) return;
+        const left = Math.max(0, Math.ceil((state.qrPinState.expiresAtMs - Date.now()) / 1000));
+        $("qr-pin-countdown").textContent = left;
+        const pct = Math.min(100, (left / state.qrPinState.rotationSec) * 100);
+        $("qr-pin-bar").style.width = pct + "%";
+        if (left <= 0) refreshQrPinModal();
+      }, 500);
+    }
+
+    function closeQrModal() {
+      state.qrModalOpen = false;
+      clearInterval(state.qrTickTimer);
+      $("qr-modal").classList.add("hidden");
+    }
+
+    // ========================================================================
+    // 6. UI EVENTS & BOOTSTRAP
+    // ========================================================================
+    function applyViewToggleUI() {
+      $("btn-view-table").classList.toggle("active", state.viewMode === "table");
+      $("btn-view-grid").classList.toggle("active", state.viewMode === "grid");
+      renderQueue();
+    }
+
+    function bindEvents() {
+      $("login-form").addEventListener("submit", handleLogin);
+
+      $("btn-logout").addEventListener("click", async () => {
+        try { await callRpc("admin_logout", { p_admin_token: state.token }); } catch (_) {}
+        forceLogout("");
+      });
+
+      $("inp-search").addEventListener("input", renderQueue);
+      $("sel-sort").addEventListener("change", renderQueue);
+
+      $("btn-view-table").addEventListener("click", () => { state.viewMode = "table"; applyViewToggleUI(); });
+      $("btn-view-grid").addEventListener("click", () => { state.viewMode = "grid"; applyViewToggleUI(); });
+
+      $("btn-sound").addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        $("btn-sound").textContent = state.soundEnabled ? "🔔 Alert: ON" : "🔕 Alert: OFF";
+      });
+
+      $("btn-refresh-now").addEventListener("click", () => {
+        fetchDashboard();
+        showToast("🔄 Queue synced.");
+      });
+
+      $("chk-select-all").addEventListener("change", (e) => {
+        const visible = getFilteredSortedQueue();
+        if (e.target.checked) visible.forEach((i) => state.selectedIds.add(i.id));
+        else visible.forEach((i) => state.selectedIds.delete(i.id));
+        renderQueue();
+      });
+
+      // Delegated clicks for checkboxes, individual Allow & Reject buttons
+      const queuePanel = document.querySelector(".queue-panel");
+      queuePanel.addEventListener("change", (e) => {
+        const id = e.target.getAttribute("data-chk");
+        if (!id) return;
+        if (e.target.checked) state.selectedIds.add(id);
+        else state.selectedIds.delete(id);
+        renderQueue();
+      });
+
+      queuePanel.addEventListener("click", (e) => {
+        const allowId = e.target.closest("[data-allow]")?.getAttribute("data-allow");
+        if (allowId) return runDecision("APPROVE_SELECTED", [allowId]);
+        const rejectId = e.target.closest("[data-reject]")?.getAttribute("data-reject");
+        if (rejectId) return runDecision("REJECT_SELECTED", [rejectId]);
+      });
+
+      $("btn-allow-sel").addEventListener("click", () => {
+        const ids = Array.from(state.selectedIds);
+        if (ids.length) runDecision("APPROVE_SELECTED", ids);
+      });
+
+      $("btn-reject-sel").addEventListener("click", () => {
+        const ids = Array.from(state.selectedIds);
+        if (ids.length) runDecision("REJECT_SELECTED", ids);
+      });
+
+      // 2-step confirmation for SUPER_ADMIN Allow All / Reject All
+      $("btn-allow-all").addEventListener("click", () => {
+        state.pendingBulkAction = "APPROVE_ALL";
+        $("confirm-title").textContent = "⚡ Allow ALL Pending Visitors?";
+        $("confirm-desc").textContent = "This will immediately start the quiz for all " + state.queue.length + " waiting participant(s).";
+        $("confirm-modal").classList.remove("hidden");
+      });
+
+      $("btn-reject-all").addEventListener("click", () => {
+        state.pendingBulkAction = "REJECT_ALL";
+        $("confirm-title").textContent = "🛑 Reject ALL Pending Visitors?";
+        $("confirm-desc").textContent = "Warning: This will decline all " + state.queue.length + " waiting request(s). Are you sure?";
+        $("confirm-modal").classList.remove("hidden");
+      });
+
+      $("btn-confirm-cancel").addEventListener("click", () => {
+        state.pendingBulkAction = null;
+        $("confirm-modal").classList.add("hidden");
+      });
+
+      $("btn-confirm-ok").addEventListener("click", () => {
+        const act = state.pendingBulkAction;
+        state.pendingBulkAction = null;
+        $("confirm-modal").classList.add("hidden");
+        if (act) runDecision(act, []);
+      });
+
+      // SUPER_ADMIN 4-Mode Gatekeeper & Pause Controls
+      $("mode-pills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".mode-btn");
+        if (!btn) return;
+        const mode = btn.dataset.mode;
+        if (state.settings && state.settings.access_mode === mode) return;
+        updateGatekeeper(mode, null);
+      });
+
+      $("btn-toggle-pause").addEventListener("click", () => {
+        if (!state.settings) return;
+        updateGatekeeper(null, !state.settings.quiz_paused);
+      });
+
+      // QR Modal Events
+      $("btn-show-qr").addEventListener("click", openQrModal);
+      $("btn-close-qr").addEventListener("click", closeQrModal);
+      $("qr-modal").addEventListener("click", (e) => {
+        if (e.target === $("qr-modal")) closeQrModal();
+      });
+
+      $("btn-copy-url").addEventListener("click", async () => {
+        const urlToCopy =
+          state.qrPinState && state.qrPinState.isDynamic
+            ? QUIZ_BASE_URL + "?pin=" + state.qrPinState.pin
+            : QUIZ_BASE_URL;
+        try {
+          await navigator.clipboard.writeText(urlToCopy);
+          showToast("📋 Quiz URL copied!");
+        } catch (_) {
+          showToast(urlToCopy);
+        }
+      });
+    }
+
+    function bootstrap() {
+      initLogos();
+      bindEvents();
+      initTurnstile();
+
+      // Restore active browser-tab admin session on refresh
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+        if (saved && saved.token && saved.admin) {
+          state.token = saved.token;
+          state.admin = saved.admin;
+          enterDashboard();
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener("DOMContentLoaded", bootstrap);
+  })();
+  </script>
+</body>
+</html>
