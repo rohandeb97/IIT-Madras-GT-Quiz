@@ -19,13 +19,13 @@
     })();
   </script>
 
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
-  <link href="[https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap)" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./style.css" />
-  <script src="[https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit](https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit)" async defer></script>
-  <script src="[https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js](https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js)"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
     body.tv-mode {
@@ -169,6 +169,19 @@
       text-align: center;
       margin-bottom: 6px;
     }
+    .ts-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .ts-status-row.ok { color: var(--green); }
+    .ts-status-row.err { color: var(--red); }
 
     /* TV Top Bar */
     .tv-header {
@@ -407,7 +420,15 @@
           <label for="tv-pin">5-Digit PIN</label>
           <input id="tv-pin" class="text-input" type="password" inputmode="numeric" maxlength="5" autocomplete="current-password" placeholder="•••••" required />
         </div>
-        <div class="turnstile-wrap"><div id="tv-turnstile"></div></div>
+
+        <div class="turnstile-wrap">
+          <div id="tv-turnstile"></div>
+        </div>
+        <div id="tv-ts-status" class="ts-status-row">
+          <span id="tv-ts-status-txt">⏳ Loading security verification...</span>
+          <button id="btn-retry-ts" type="button" class="btn-secondary hidden" style="min-height:34px; padding:4px 10px; font-size:0.78rem;">🔄 Retry Security Check</button>
+        </div>
+
         <div id="tv-login-error" class="alert-box error hidden"></div>
         <button id="btn-tv-login" type="submit" class="btn-primary full-width">🚀 Launch / Unlock Display</button>
         <button id="btn-tv-login-cancel" type="button" class="btn-secondary full-width hidden" style="margin-top:10px;">← Back to Public Rankings</button>
@@ -506,15 +527,16 @@
       token: "",
       turnstileToken: "",
       turnstileWidgetId: null,
+      turnstilePollTimer: null,
       unlockingPinOnly: false,
       lastData: null,
       roundOverride: "ACTIVE",
       lastViewRoundKey: "",
-      layoutMode: "grid", // 'grid' (Option 3A) or 'carousel' (Option 3B)
-      selectedCategories: [], // empty = All Combined in Grid; all non-empty in Carousel
-      userQrEnabled: true, // On-page override toggle
+      layoutMode: "grid",
+      selectedCategories: [],
+      userQrEnabled: true,
       fxEnabled: true,
-      soundEnabled: false, // Default OFF until clicked (browser autoplay policy)
+      soundEnabled: false,
       refreshSeconds: 15,
       nextRefreshAtMs: Date.now() + 15000,
       carouselSeconds: 12,
@@ -529,11 +551,11 @@
       // Live Animation, Broadcast Ticker & Held Celebration Queues (Options A1, Q-A, Q-B)
       initializedTracking: false,
       seenSubmissionIds: new Set(),
-      highlightedIds: new Map(), // id -> expiry timestamp
+      highlightedIds: new Map(),
       tickerQueue: [],
       tickerTimer: null,
-      pendingCelebrations: {}, // { [category]: { items: [...], maxTier: 'TOP3'|'TOP25', updatedAt } }
-      priorityTop3Queue: [],   // Categories waiting for smart Top-3 priority next-up
+      pendingCelebrations: {},
+      priorityTop3Queue: [],
       lastCompletedCount: 0,
       audioCtx: null
     };
@@ -654,7 +676,7 @@
         const p = confettiParticles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.24; // gravity
+        p.vy += 0.24;
         p.vx *= 0.99;
         p.rot += p.vrot;
         p.life -= 0.009;
@@ -687,7 +709,6 @@
         const el = document.createElement("div");
         el.className = "fx-balloon";
         el.textContent = icons[i % icons.length];
-        // Keep balloons along outer left/right margins so center table stays crisp
         const onLeft = i % 2 === 0;
         el.style.left = onLeft ? (2 + Math.random() * 14) + "vw" : (82 + Math.random() * 14) + "vw";
         el.style.animationDelay = (i * 0.18) + "s";
@@ -715,7 +736,6 @@
       setTimeout(() => span.remove(), 2100);
     }
 
-    // Staggered Bottom-Right Broadcast Ticker (Option A1)
     function enqueueTicker(sub) {
       if (!state.fxEnabled) return;
       state.tickerQueue.push(sub);
@@ -757,7 +777,6 @@
       const pool = state.selectedCategories.length > 0
         ? state.selectedCategories
         : (state.lastData.active_audiences || Object.keys(byCat));
-      // Option 3B rule: Skip any category with 0 entries!
       return pool.filter((c) => byCat[c] && byCat[c].total > 0);
     }
 
@@ -768,7 +787,6 @@
         const safeIdx = state.carouselIdx % list.length;
         return [list[safeIdx]];
       }
-      // Grid Mode (Option 3A)
       if (state.selectedCategories.length === 0) return ["__ALL__"];
       return state.selectedCategories;
     }
@@ -783,7 +801,6 @@
       const liveRankById = {};
       liveEntries.forEach((e) => { liveRankById[e.id] = e.rank; });
 
-      // Freshness verification: confirm held entries are STILL inside Top-cutoff!
       const validWinners = [];
       bucket.items.forEach((item) => {
         const currentRank = liveRankById[item.id];
@@ -807,7 +824,6 @@
         const catTxt = catName === "__ALL__" ? best.audience : catName;
         showSpotlightBanner("🏆 NEW #" + best.currentRank + " IN " + catTxt.toUpperCase() + ": " + best.name + " — " + best.score + " pts!" + extra);
       } else {
-        // Smaller party-popper burst + chime for Top 10 / Top 25
         fireConfetti(false);
         playCelebrationChime(false);
       }
@@ -816,7 +832,6 @@
     function processIncomingSubmissions(recentList, totalCompleted) {
       const cutoff = (state.lastData && state.lastData.rank_display_cutoff) || 25;
 
-      // Silent baseline seed on first load or round switch (prevents false confetti for old scores!)
       if (!state.initializedTracking) {
         (recentList || []).forEach((s) => state.seenSubmissionIds.add(s.id));
         state.lastCompletedCount = totalCompleted || 0;
@@ -835,7 +850,6 @@
         if (state.seenSubmissionIds.has(sub.id)) return;
         state.seenSubmissionIds.add(sub.id);
 
-        // Option A1: Broadcast ticker acknowledges every new submission gently
         enqueueTicker(sub);
 
         if (sub.cat_rank > cutoff) return;
@@ -848,16 +862,13 @@
           if (!immediateBuckets[key]) immediateBuckets[key] = { items: [] };
           immediateBuckets[key].items.push(sub);
         } else if (state.layoutMode === "carousel") {
-          // Hidden Carousel category -> Hold in pendingCelebrations (Option Q-A)
           if (!state.pendingCelebrations[sub.audience]) {
             state.pendingCelebrations[sub.audience] = { items: [] };
           }
           state.pendingCelebrations[sub.audience].items.push(sub);
 
-          // Option Q-B: New Top-3 Podium gets smart Next-Up Priority!
           if (sub.cat_rank <= 3 && !state.priorityTop3Queue.includes(sub.audience)) {
             state.priorityTop3Queue.push(sub.audience);
-            // Honor a smooth 3-second grace buffer so current slide isn't yanked instantly
             const targetSwitch = Math.max(Date.now() + 3000, state.carouselGraceUntilMs);
             if (targetSwitch < state.carouselNextSwitchAtMs) {
               state.carouselNextSwitchAtMs = targetSwitch;
@@ -879,7 +890,7 @@
     }
 
     // ========================================================================
-    // 4. AUTH, FILTERS & RENDERING
+    // 4. RESILIENT TURNSTILE LIFECYCLE, AUTH & FILTERS (OPTION 2A FIX)
     // ========================================================================
     function initLogos() {
       const folder = CFG.IMAGES_FOLDER || "./images/";
@@ -895,32 +906,81 @@
       }
     }
 
-    function initTurnstile() {
-      const tryRender = () => {
-        if (window.turnstile && $("tv-turnstile")) {
-          if (state.turnstileWidgetId !== null) return;
-          state.turnstileWidgetId = window.turnstile.render("#tv-turnstile", {
-            sitekey: CFG.TURNSTILE_SITE_KEY,
-            theme: "light",
-            callback: (t) => { state.turnstileToken = t; },
-            "expired-callback": () => { state.turnstileToken = ""; },
-            "error-callback": () => { state.turnstileToken = ""; }
-          });
-        } else {
-          setTimeout(tryRender, 250);
-        }
-      };
-      tryRender();
+    function setTurnstileStatus(text, kind, showRetry) {
+      const row = $("tv-ts-status");
+      const txt = $("tv-ts-status-txt");
+      const btn = $("btn-retry-ts");
+      row.className = "ts-status-row" + (kind ? (" " + kind) : "");
+      txt.textContent = text;
+      btn.classList.toggle("hidden", !showRetry);
     }
 
-    function resetTurnstile() {
+    function mountTurnstile(forceFresh) {
+      clearTimeout(state.turnstilePollTimer);
       state.turnstileToken = "";
-      if (window.turnstile && state.turnstileWidgetId !== null) {
-        try { window.turnstile.reset(state.turnstileWidgetId); } catch (_) {}
-      }
+      setTurnstileStatus("⏳ Loading security verification...", "", false);
+
+      let attempts = 0;
+      const tryMount = () => {
+        if (window.turnstile && typeof window.turnstile.render === "function" && $("tv-turnstile")) {
+          // Wait one animation frame after unhiding #screen-tv-login so layout dimensions exist
+          requestAnimationFrame(() => {
+            try {
+              if (state.turnstileWidgetId !== null) {
+                if (forceFresh) {
+                  try { window.turnstile.remove(state.turnstileWidgetId); } catch (_) {}
+                  state.turnstileWidgetId = null;
+                  $("tv-turnstile").innerHTML = "";
+                } else {
+                  window.turnstile.reset(state.turnstileWidgetId);
+                  return;
+                }
+              }
+
+              $("tv-turnstile").innerHTML = "";
+              state.turnstileWidgetId = window.turnstile.render("#tv-turnstile", {
+                sitekey: CFG.TURNSTILE_SITE_KEY,
+                theme: "light",
+                callback: (t) => {
+                  state.turnstileToken = t;
+                  setTurnstileStatus("✅ Security check passed", "ok", false);
+                  const errEl = $("tv-login-error");
+                  if (errEl.textContent.includes("security verification")) {
+                    errEl.classList.add("hidden");
+                  }
+                },
+                "expired-callback": () => {
+                  state.turnstileToken = "";
+                  setTurnstileStatus("⚠️ Security check expired.", "err", true);
+                },
+                "error-callback": () => {
+                  state.turnstileToken = "";
+                  setTurnstileStatus("⚠️ Security check failed to load.", "err", true);
+                },
+                "timeout-callback": () => {
+                  state.turnstileToken = "";
+                  setTurnstileStatus("⚠️ Security check timed out.", "err", true);
+                }
+              });
+            } catch (_) {
+              setTurnstileStatus("⚠️ Could not render security check.", "err", true);
+            }
+          });
+        } else if (attempts < 48) {
+          attempts++;
+          state.turnstilePollTimer = setTimeout(tryMount, 250);
+        } else {
+          setTurnstileStatus("⚠️ Security widget took too long to load. Check internet/ad-blocker.", "err", true);
+        }
+      };
+      tryMount();
     }
 
     function showLoginScreen(isUnlockPinOnly, msg) {
+      // Pause background refresh while login screen is open so it never kicks you out mid-typing
+      clearInterval(state.tickTimer);
+      state.tickTimer = null;
+
       state.unlockingPinOnly = Boolean(isUnlockPinOnly);
       $("screen-tv-board").classList.add("hidden");
       $("screen-tv-login").classList.remove("hidden");
@@ -929,14 +989,16 @@
         ? "Sign in with an Admin/Volunteer PIN to safely display the live rotating 4-digit Stall PIN on this TV."
         : "Sign in with your IIT Madras / CIL-CSE Admin username and 5-digit PIN.";
       $("btn-tv-login-cancel").classList.toggle("hidden", !isUnlockPinOnly);
-      initTurnstile();
-      resetTurnstile();
+
       if (msg) {
         $("tv-login-error").textContent = "⚠️ " + msg;
         $("tv-login-error").classList.remove("hidden");
       } else {
         $("tv-login-error").classList.add("hidden");
       }
+
+      // Mount freshly WITHOUT calling reset() immediately after render()
+      mountTurnstile(true);
     }
 
     async function handleLogin(e) {
@@ -951,7 +1013,7 @@
         return;
       }
       if (!state.turnstileToken) {
-        $("tv-login-error").textContent = "⚠️ Please wait 2 seconds for security verification.";
+        $("tv-login-error").textContent = "⚠️ Please wait for the green security verification checkmark (or click Retry Security Check).";
         $("tv-login-error").classList.remove("hidden");
         return;
       }
@@ -962,6 +1024,7 @@
       try {
         const res = await callEdge("admin-login", { username, pin, turnstile_token: state.turnstileToken });
         state.token = res.admin_token;
+        state.unlockingPinOnly = false;
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({
           token: res.admin_token,
           admin: { username: res.username, display_name: res.display_name, role: res.role }
@@ -973,7 +1036,7 @@
       } catch (err) {
         $("tv-login-error").textContent = "⚠️ " + (err.message || "Login failed.");
         $("tv-login-error").classList.remove("hidden");
-        resetTurnstile();
+        mountTurnstile(true);
       } finally {
         btn.disabled = false;
         btn.textContent = "🚀 Launch / Unlock Display";
@@ -1091,7 +1154,6 @@
           '⏳ Waiting for the first quiz submissions — scores will appear here live!</div>';
       }
 
-      // Top 3 Podium Cards
       const medals = ["🥇", "🥈", "🥉"];
       html += '<div class="podium-grid">';
       entries.slice(0, 3).forEach((e, i) => {
@@ -1106,7 +1168,6 @@
       });
       html += '</div>';
 
-      // Full Ranked Table
       html += '<div class="tv-board-card"><div class="table-wrap"><table class="tv-table"><thead><tr>' +
         '<th style="width:74px;">Rank</th><th>Participant</th><th>Institute / City</th>' +
         '<th>' + (showCategoryCol ? 'Category &amp; Topic' : 'Topic') + '</th><th>Score</th><th>Time</th>' +
@@ -1179,7 +1240,6 @@
         if (state.carouselIdx >= activeList.length) state.carouselIdx = 0;
         const currentCat = activeList[state.carouselIdx];
 
-        // Render Carousel Indicator Pills (with pulsing 🎉 badge for held celebrations!)
         const pillsEl = $("carousel-pills");
         pillsEl.innerHTML = "";
         activeList.forEach((c, idx) => {
@@ -1203,7 +1263,6 @@
         return;
       }
 
-      // Option 3A: Smart Adaptive Grid Mode
       $("carousel-bar").classList.add("hidden");
       const sel = state.selectedCategories;
       if (sel.length === 0) {
@@ -1228,7 +1287,6 @@
         return;
       }
 
-      // Option Q-B: If a hidden category got a new Top-3 Podium entry, rotate to it next!
       let nextIdx = (state.carouselIdx + 1) % list.length;
       while (state.priorityTop3Queue.length > 0) {
         const prioCat = state.priorityTop3Queue.shift();
@@ -1251,7 +1309,7 @@
     // 5. MAIN 15-SECOND POLL & TICK LOOP
     // ========================================================================
     async function refreshBoard() {
-      if (state.fetching) return;
+      if (state.fetching || state.unlockingPinOnly) return;
       state.fetching = true;
       try {
         const res = await callRpc("get_tv_leaderboard", {
@@ -1261,7 +1319,6 @@
         });
 
         if (res.error === "UNAUTHORIZED") {
-          clearInterval(state.tickTimer);
           state.token = "";
           sessionStorage.removeItem(SESSION_KEY);
           applyColorTheme(res.color_theme || "MAROON");
@@ -1274,7 +1331,6 @@
         $("screen-tv-board").classList.remove("hidden");
         $("btn-tv-logout").classList.toggle("hidden", !res.is_authenticated);
 
-        // Live Maroon / CSE Deep Green Theme + Dynamic Branding Tab Header/Subtitle
         applyColorTheme(res.color_theme || "MAROON");
         const b = res.branding || {};
         $("tv-event-title").textContent = b.header_title || "IIT Madras | CIL-CSE Leaderboard";
@@ -1282,7 +1338,6 @@
         $("tv-event-subtitle").classList.toggle("hidden", !String(b.header_subtitle || "").trim());
         document.title = (b.header_title || "Live Leaderboard") + " — TV Display";
 
-        // Reset animation tracking silently if the displayed round changed (prevents false confetti!)
         if (state.lastViewRoundKey && state.lastViewRoundKey !== res.view_round_key) {
           state.initializedTracking = false;
           state.seenSubmissionIds.clear();
@@ -1320,6 +1375,7 @@
 
       clearInterval(state.tickTimer);
       state.tickTimer = setInterval(() => {
+        if (state.unlockingPinOnly) return;
         const now = Date.now();
         const refLeft = Math.max(0, Math.ceil((state.nextRefreshAtMs - now) / 1000));
         $("tv-refresh-pill").textContent = "🔄 " + refLeft + "s";
@@ -1346,9 +1402,13 @@
 
     function bindEvents() {
       $("tv-login-form").addEventListener("submit", handleLogin);
+      $("btn-retry-ts").addEventListener("click", () => mountTurnstile(true));
+
       $("btn-tv-login-cancel").addEventListener("click", () => {
+        state.unlockingPinOnly = false;
         $("screen-tv-login").classList.add("hidden");
         $("screen-tv-board").classList.remove("hidden");
+        startBoardLoop();
       });
 
       $("tv-round-select").addEventListener("change", (e) => {
@@ -1362,7 +1422,6 @@
 
       $("tv-filter-topic").addEventListener("change", refreshBoard);
 
-      // Layout Toggle (Option 3A Grid vs Option 3B Carousel)
       $("btn-layout-grid").addEventListener("click", () => {
         state.layoutMode = "grid";
         $("btn-layout-grid").classList.add("active");
@@ -1379,7 +1438,6 @@
         renderLeaderboardContent();
       });
 
-      // Multi-Category Checkbox Dropdown
       $("btn-cat-dropdown").addEventListener("click", (e) => {
         e.stopPropagation();
         $("cat-dropdown-menu").classList.toggle("hidden");
@@ -1405,14 +1463,12 @@
         renderLeaderboardContent();
       });
 
-      // On-page QR Toggle & PIN Unlock
       $("btn-toggle-qr").addEventListener("click", () => {
         state.userQrEnabled = !state.userQrEnabled;
         if (state.lastData) renderDynamicQrPanel(state.lastData);
       });
       $("btn-unlock-pin").addEventListener("click", () => showLoginScreen(true, ""));
 
-      // FX, Sound (Top 25) & Fullscreen Toggles
       $("btn-fx-toggle").addEventListener("click", () => {
         state.fxEnabled = !state.fxEnabled;
         $("btn-fx-toggle").classList.toggle("active", state.fxEnabled);
@@ -1422,7 +1478,7 @@
         state.soundEnabled = !state.soundEnabled;
         $("btn-sound-toggle").classList.toggle("active", state.soundEnabled);
         $("btn-sound-toggle").textContent = state.soundEnabled ? "🔊 Sound" : "🔇 Sound";
-        if (state.soundEnabled) playCelebrationChime(false); // Unlocks browser audio & confirms sound
+        if (state.soundEnabled) playCelebrationChime(false);
       });
       $("btn-fullscreen").addEventListener("click", () => {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
@@ -1443,7 +1499,7 @@
         const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
         if (saved && saved.token) state.token = saved.token;
       } catch (_) {}
-      // Always try loading immediately: opens directly if login is disabled, or prompts cleanly if required
+      // Always attempt direct load first: opens without login if leaderboard_require_login = NO
       startBoardLoop();
     }
 
