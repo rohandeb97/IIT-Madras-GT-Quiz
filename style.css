@@ -1,13 +1,35 @@
 /* ============================================================================
-   IIT MADRAS | CIL-CSE KNOWLEDGE CHALLENGE — DUAL-DEVICE RESPONSIVE THEME
-   Palette: IITM Deep Maroon (#7B1E1E), Burgundy (#4A0E14), Gold (#D4A017)
-   Typography: Option F1 (Bookman Old Style Headers + Plus Jakarta Sans UI)
+   IIT MADRAS | CIL-CSE KNOWLEDGE CHALLENGE — v2 DUAL-THEME RESPONSIVE CSS
+   Themes: MAROON (IITM Deep Maroon #7B1E1E) | GREEN (CSE Deep Green #0B4F50)
+   Accent: Warm Academic Gold (#EAB308) | Typography: Option F1
    ============================================================================ */
 
 :root {
-  --iitm-maroon: #7B1E1E;
-  --iitm-maroon-dark: #4A0E14;
-  --iitm-maroon-deep: #2E090D;
+  /* Default Theme: IIT Madras Deep Maroon */
+  --brand-main: #7B1E1E;
+  --brand-dark: #4A0E14;
+  --brand-deep: #2E090D;
+  --brand-light: #992B2B;
+  --brand-tint: #FFF5F5;
+  --brand-tint-strong: #FEF2F2;
+  --brand-border-soft: #FECACA;
+  --brand-focus: rgba(123, 30, 30, 0.14);
+  --brand-shadow: rgba(123, 30, 30, 0.28);
+  --brand-shadow-deep: rgba(46, 9, 13, 0.25);
+  --brand-tv-radial-1: #5C141B;
+  --brand-tv-radial-2: #24070A;
+  --brand-tv-radial-3: #140406;
+  --brand-tv-header: rgba(20, 4, 6, 0.74);
+  --brand-tv-th: rgba(123, 30, 30, 0.85);
+  --brand-tv-qr-1: rgba(123, 30, 30, 0.92);
+  --brand-tv-qr-2: rgba(46, 9, 13, 0.96);
+
+  /* Backward-compatible aliases used by existing admin.html & leaderboard.html */
+  --iitm-maroon: var(--brand-main);
+  --iitm-maroon-dark: var(--brand-dark);
+  --iitm-maroon-deep: var(--brand-deep);
+
+  /* Shared Gold Accent (Option C1) */
   --iitm-gold: #EAB308;
   --iitm-gold-soft: #FEF3C7;
   --iitm-gold-deep: #B45309;
@@ -42,7 +64,28 @@
   --radius-lg: 20px;
   --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 18px 40px rgba(74, 14, 20, 0.16);
+  --shadow-lg: 0 18px 40px var(--brand-shadow-deep);
+}
+
+/* Alternate Theme: CSE Official Deep Green (#0B4F50) + Warm Gold (#EAB308) */
+[data-theme="GREEN"] {
+  --brand-main: #0B4F50;
+  --brand-dark: #073839;
+  --brand-deep: #042425;
+  --brand-light: #126E6F;
+  --brand-tint: #F0FDFA;
+  --brand-tint-strong: #E6F4F4;
+  --brand-border-soft: #99D5D5;
+  --brand-focus: rgba(11, 79, 80, 0.16);
+  --brand-shadow: rgba(11, 79, 80, 0.28);
+  --brand-shadow-deep: rgba(4, 36, 37, 0.28);
+  --brand-tv-radial-1: #0F6364;
+  --brand-tv-radial-2: #062D2E;
+  --brand-tv-radial-3: #031A1B;
+  --brand-tv-header: rgba(3, 26, 27, 0.78);
+  --brand-tv-th: rgba(11, 79, 80, 0.88);
+  --brand-tv-qr-1: rgba(11, 79, 80, 0.94);
+  --brand-tv-qr-2: rgba(4, 36, 37, 0.97);
 }
 
 *, *::before, *::after {
@@ -80,10 +123,10 @@ html, body {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: linear-gradient(90deg, var(--iitm-maroon-deep) 0%, var(--iitm-maroon) 55%, var(--iitm-maroon-dark) 100%);
+  background: linear-gradient(90deg, var(--brand-deep) 0%, var(--brand-main) 55%, var(--brand-dark) 100%);
   color: #FFFFFF;
   border-bottom: 3px solid var(--iitm-gold);
-  box-shadow: 0 4px 14px rgba(46, 9, 13, 0.25);
+  box-shadow: 0 4px 14px var(--brand-shadow-deep);
 }
 
 .header-inner {
@@ -174,7 +217,7 @@ html, body {
 
 .hud-pill.timer-pill {
   background: #FFFFFF;
-  color: var(--iitm-maroon-dark);
+  color: var(--brand-dark);
   font-variant-numeric: tabular-nums;
   font-size: 0.95rem;
   font-weight: 800;
@@ -267,7 +310,7 @@ html, body {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--iitm-maroon-deep) 0%, var(--iitm-maroon) 58%, #992B2B 100%);
+  background: linear-gradient(135deg, var(--brand-deep) 0%, var(--brand-main) 58%, var(--brand-light) 100%);
   color: #FFFFFF;
   padding: 34px 36px 46px;
   box-shadow: var(--shadow-lg);
@@ -308,9 +351,9 @@ html, body {
 }
 
 .hero-banner p {
-  max-width: 680px;
+  max-width: 720px;
   font-size: 1rem;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.9);
   margin-bottom: 20px;
 }
 
@@ -351,7 +394,7 @@ html, body {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 1.2px;
-  color: var(--iitm-maroon);
+  color: var(--brand-main);
   margin-bottom: 14px;
   display: flex;
   align-items: center;
@@ -413,8 +456,8 @@ html, body {
 
 .text-input:focus {
   outline: none;
-  border-color: var(--iitm-maroon);
-  box-shadow: 0 0 0 3.5px rgba(123, 30, 30, 0.14);
+  border-color: var(--brand-main);
+  box-shadow: 0 0 0 3.5px var(--brand-focus);
 }
 
 /* Dynamic Stall PIN Box */
@@ -448,11 +491,11 @@ html, body {
   letter-spacing: 6px;
   font-size: 1.35rem;
   font-weight: 800;
-  color: var(--iitm-maroon-dark);
-  border: 2px solid var(--iitm-maroon);
+  color: var(--brand-dark);
+  border: 2px solid var(--brand-main);
 }
 
-/* 2-Column Audience & Topic Selection Cards (Preserving PyQt6 Structure) */
+/* 2-Column Audience & Topic Selection Cards */
 .selector-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -471,7 +514,7 @@ html, body {
   font-family: var(--font-academic);
   font-size: 1.08rem;
   font-weight: 700;
-  color: var(--iitm-maroon-dark);
+  color: var(--brand-dark);
   margin-bottom: 14px;
   display: flex;
   align-items: center;
@@ -493,7 +536,7 @@ html, body {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 54px;
+  min-height: 58px;
   padding: 12px 14px;
   background: #FFFFFF;
   border: 2px solid var(--border-strong);
@@ -501,28 +544,28 @@ html, body {
   cursor: pointer;
   text-align: left;
   font-family: var(--font-ui);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   font-weight: 700;
   color: var(--text-main);
   transition: all 0.18s ease;
 }
 
 .choice-btn .choice-emoji {
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   flex-shrink: 0;
 }
 
 .choice-btn:hover {
-  border-color: var(--iitm-maroon);
-  background: #FFF5F5;
+  border-color: var(--brand-main);
+  background: var(--brand-tint);
   transform: translateY(-1px);
 }
 
 .choice-btn.selected {
-  background: linear-gradient(135deg, var(--iitm-maroon) 0%, var(--iitm-maroon-dark) 100%);
-  border-color: var(--iitm-maroon-dark);
+  background: linear-gradient(135deg, var(--brand-main) 0%, var(--brand-dark) 100%);
+  border-color: var(--brand-dark);
   color: #FFFFFF;
-  box-shadow: 0 6px 14px rgba(123, 30, 30, 0.28);
+  box-shadow: 0 6px 14px var(--brand-shadow);
 }
 
 .choice-btn.selected .choice-sub {
@@ -534,6 +577,7 @@ html, body {
   font-size: 0.74rem;
   font-weight: 500;
   color: var(--text-light);
+  margin-top: 2px;
 }
 
 .turnstile-wrap {
@@ -572,20 +616,20 @@ html, body {
   padding: 14px 28px;
   border: none;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--iitm-maroon) 0%, var(--iitm-maroon-dark) 100%);
+  background: linear-gradient(135deg, var(--brand-main) 0%, var(--brand-dark) 100%);
   color: #FFFFFF;
   font-family: var(--font-ui);
   font-size: 1.05rem;
   font-weight: 800;
   letter-spacing: 0.3px;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(123, 30, 30, 0.28);
+  box-shadow: 0 8px 20px var(--brand-shadow);
   transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
 }
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 12px 24px rgba(123, 30, 30, 0.35);
+  box-shadow: 0 12px 24px var(--brand-shadow-deep);
 }
 
 .btn-primary:disabled {
@@ -619,8 +663,8 @@ html, body {
 }
 
 .btn-secondary:hover:not(:disabled) {
-  border-color: var(--iitm-maroon);
-  background: #FFF5F5;
+  border-color: var(--brand-main);
+  background: var(--brand-tint);
 }
 
 .btn-secondary:disabled {
@@ -665,14 +709,14 @@ html, body {
   margin: 14px 0;
   padding: 14px 36px;
   border-radius: 18px;
-  background: linear-gradient(135deg, var(--iitm-maroon-deep), var(--iitm-maroon));
+  background: linear-gradient(135deg, var(--brand-deep), var(--brand-main));
   color: var(--iitm-gold);
   font-family: var(--font-academic);
   font-size: 3.1rem;
   font-weight: 800;
   letter-spacing: 3px;
   border: 3px solid var(--iitm-gold);
-  box-shadow: 0 10px 26px rgba(123, 30, 30, 0.25);
+  box-shadow: 0 10px 26px var(--brand-shadow);
 }
 
 .lobby-bar-track {
@@ -695,7 +739,7 @@ html, body {
   font-size: 1.25rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: var(--iitm-maroon-dark);
+  color: var(--brand-dark);
 }
 
 /* ============================================================================
@@ -714,7 +758,6 @@ html, body {
   gap: 20px;
 }
 
-/* Dynamic 35% Image / 65% Question Split when Image Exists on Desktop */
 .quiz-main-area.has-image {
   grid-template-columns: 38% minmax(0, 1fr);
 }
@@ -743,9 +786,9 @@ html, body {
 .zoom-hint {
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--iitm-maroon);
-  background: #FFF5F5;
-  border: 1px solid #FECACA;
+  color: var(--brand-main);
+  background: var(--brand-tint);
+  border: 1px solid var(--brand-border-soft);
   padding: 5px 12px;
   border-radius: 999px;
   cursor: pointer;
@@ -773,8 +816,8 @@ html, body {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: var(--iitm-maroon);
-  background: #FEF2F2;
+  color: var(--brand-main);
+  background: var(--brand-tint-strong);
   padding: 5px 12px;
   border-radius: 999px;
 }
@@ -803,7 +846,6 @@ html, body {
   margin-bottom: 24px;
 }
 
-/* Option Pills (Inspired by Friend's Bright Letter-Badge Cards) */
 .options-container {
   display: grid;
   grid-template-columns: 1fr;
@@ -835,8 +877,8 @@ html, body {
 }
 
 .option-pill:hover {
-  border-color: var(--iitm-maroon);
-  background: #FFF9F9;
+  border-color: var(--brand-main);
+  background: var(--brand-tint);
 }
 
 .option-letter {
@@ -855,18 +897,17 @@ html, body {
 }
 
 .option-pill.selected {
-  background: #FEF2F2;
-  border-color: var(--iitm-maroon);
-  color: var(--iitm-maroon-dark);
-  box-shadow: 0 4px 12px rgba(123, 30, 30, 0.14);
+  background: var(--brand-tint-strong);
+  border-color: var(--brand-main);
+  color: var(--brand-dark);
+  box-shadow: 0 4px 12px var(--brand-focus);
 }
 
 .option-pill.selected .option-letter {
-  background: var(--iitm-maroon);
+  background: var(--brand-main);
   color: #FFFFFF;
 }
 
-/* Action Bar */
 .quiz-action-bar {
   display: flex;
   align-items: center;
@@ -913,7 +954,7 @@ html, body {
 .palette-header h3 {
   font-family: var(--font-academic);
   font-size: 1rem;
-  color: var(--iitm-maroon-dark);
+  color: var(--brand-dark);
 }
 
 .btn-close-pal {
@@ -989,15 +1030,15 @@ html, body {
 }
 
 .pal-num.current {
-  box-shadow: 0 0 0 3px var(--iitm-maroon);
+  box-shadow: 0 0 0 3px var(--brand-main);
   transform: scale(1.06);
 }
 
 /* ============================================================================
-   SCREEN 4: SCORECARD, LEADERBOARD & FULL REVIEW + FUN FACTS
+   SCREEN 4: SCORECARD, CATEGORY STANDING, LEADERBOARD & REVIEW + FUN FACTS
    ============================================================================ */
 .result-hero {
-  background: linear-gradient(135deg, var(--iitm-maroon-deep) 0%, var(--iitm-maroon) 100%);
+  background: linear-gradient(135deg, var(--brand-deep) 0%, var(--brand-main) 100%);
   color: #FFFFFF;
   border-radius: var(--radius-lg);
   padding: 32px 28px;
@@ -1016,15 +1057,55 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 12px 0 22px;
+  margin: 10px 0 14px;
   padding: 9px 22px;
   border-radius: 999px;
   background: var(--iitm-gold);
-  color: var(--iitm-maroon-deep);
+  color: var(--brand-deep);
   font-family: var(--font-academic);
   font-size: 1.12rem;
   font-weight: 800;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+/* v2 Category Rank & Percentile Standing Banner */
+.standing-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  max-width: 720px;
+  margin: 0 auto 22px;
+  padding: 13px 20px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(253, 230, 138, 0.6);
+  backdrop-filter: blur(6px);
+}
+
+.standing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #FEF08A;
+}
+
+.standing-chip.pct-chip {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(5, 150, 105, 0.35);
+  border: 1.5px solid #34D399;
+  color: #D1FAE5;
+}
+
+.standing-cat-label {
+  width: 100%;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.86);
+  font-weight: 600;
 }
 
 .kpi-grid {
@@ -1075,11 +1156,10 @@ html, body {
 
 .section-header-row h3 {
   font-family: var(--font-academic);
-  font-size: 1.25rem;
-  color: var(--iitm-maroon-dark);
+  font-size: 1.22rem;
+  color: var(--brand-dark);
 }
 
-/* Leaderboard Table */
 .table-wrap { overflow-x: auto; }
 
 .lb-table {
@@ -1091,10 +1171,10 @@ html, body {
 .lb-table th {
   text-align: left;
   padding: 11px 12px;
-  background: #FEF2F2;
-  color: var(--iitm-maroon-dark);
+  background: var(--brand-tint-strong);
+  color: var(--brand-dark);
   font-weight: 800;
-  border-bottom: 2px solid #FECACA;
+  border-bottom: 2px solid var(--brand-border-soft);
   white-space: nowrap;
 }
 
@@ -1105,7 +1185,6 @@ html, body {
 
 .lb-table tr:nth-child(even) { background: #FAFBFC; }
 
-/* Post-Quiz Answer Review Cards */
 .review-item {
   border: 1.5px solid var(--border);
   border-radius: var(--radius-md);
@@ -1166,7 +1245,7 @@ html, body {
 
 .modal-box {
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
   background: #FFFFFF;
   border-radius: var(--radius-lg);
   padding: 26px;
@@ -1175,7 +1254,7 @@ html, body {
 
 .modal-box h3 {
   font-family: var(--font-academic);
-  color: var(--iitm-maroon-dark);
+  color: var(--brand-dark);
   margin-bottom: 10px;
 }
 
@@ -1203,7 +1282,7 @@ html, body {
   border-radius: 50%;
   border: none;
   background: #FFFFFF;
-  color: var(--iitm-maroon-dark);
+  color: var(--brand-dark);
   font-size: 1.3rem;
   font-weight: 800;
   cursor: pointer;
@@ -1246,7 +1325,6 @@ html, body {
   .image-card img { max-height: 240px; }
   .question-card { padding: 18px 16px; border-radius: 16px; }
 
-  /* Sticky Mobile Bottom Navigation Bar */
   .quiz-action-bar {
     position: fixed;
     left: 0;
@@ -1266,7 +1344,6 @@ html, body {
     font-size: 0.85rem;
   }
 
-  /* Slide-up Mobile Question Palette Drawer */
   .palette-card {
     display: none;
     position: fixed;

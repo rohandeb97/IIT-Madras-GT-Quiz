@@ -3,8 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#7B1E1E" />
+  <meta id="meta-theme-color" name="theme-color" content="#7B1E1E" />
   <title>IIT Madras | CIL-CSE Knowledge Challenge</title>
+
+  <!-- Instant cached theme apply (prevents maroon flash when GREEN theme is active) -->
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem("iitm_gt_theme_v2");
+        if (t === "GREEN") {
+          document.documentElement.setAttribute("data-theme", "GREEN");
+          var m = document.getElementById("meta-theme-color");
+          if (m) m.setAttribute("content", "#0B4F50");
+        }
+      } catch(e){}
+    })();
+  </script>
 
   <!-- Hybrid Academic + Modern UI Fonts (Option F1) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,15 +30,15 @@
 </head>
 <body>
 
-  <!-- PERSISTENT IIT MADRAS HEADER & QUIZ HUD -->
+  <!-- PERSISTENT BRAND HEADER & QUIZ HUD -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-group">
         <img id="hdr-logo-iitm" class="logo-slot hidden" alt="IIT Madras Logo" />
         <div id="hdr-logo-fallback" class="logo-fallback">🏛️</div>
         <div class="brand-text">
-          <h1 id="hdr-title">IIT Madras | CIL-CSE</h1>
-          <span id="hdr-subtitle">Centre for Sustainable Energy</span>
+          <h1 id="hdr-title">IIT Madras | CIL-CSE Knowledge Challenge</h1>
+          <span id="hdr-subtitle">Sustainable Mining, Geotechnics &amp; Clean Energy</span>
         </div>
         <img id="hdr-logo-cil" class="logo-slot hidden" alt="CIL-CSE Logo" />
       </div>
@@ -59,9 +73,9 @@
          ====================================================================== -->
     <section id="screen-setup">
       <div class="hero-banner">
-        <div class="hero-eyebrow">⚡ IIT MADRAS × COAL INDIA LIMITED — CSE</div>
-        <h2 id="hero-title">How much do <span class="gold-accent">you know?</span></h2>
-        <p id="hero-subtitle">Test your knowledge on sustainable mining, geotechnics &amp; clean energy, unlock fascinating facts, and climb the live leaderboard!</p>
+        <div id="hero-eyebrow" class="hero-eyebrow">⚡ IIT MADRAS × COAL INDIA LIMITED — CSE</div>
+        <h2 id="hero-title">IIT Madras | CIL-CSE Knowledge Challenge</h2>
+        <p id="hero-subtitle">Sustainable Mining, Geotechnics &amp; Clean Energy</p>
         <div class="hero-pills">
           <span id="pill-qcount" class="hero-pill">📝 10 Questions</span>
           <span id="pill-time" class="hero-pill">⏱️ 5 Min Timer</span>
@@ -107,11 +121,11 @@
             </div>
           </div>
 
-          <!-- Dynamic Rotating 4-Digit Stall PIN Box (Shown in DYNAMIC_QR_PIN or BOTH modes) -->
+          <!-- Dynamic Rotating 4-Digit Stall PIN Box -->
           <div id="wrap-pin" class="pin-gate-box hidden">
             <div class="pin-gate-info">
               <strong>🔑 Live 4-Digit Stall PIN Required</strong>
-              <span>Check the rotating PIN displayed on the IIT Madras stall screen (auto-filled when scanning live QR).</span>
+              <span>Check the rotating PIN displayed on the stall screen (auto-filled when scanning live QR).</span>
             </div>
             <input id="inp-pin" class="text-input pin-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="one-time-code" />
           </div>
@@ -120,16 +134,12 @@
           <div class="selector-columns">
             <div class="selector-card">
               <div class="selector-card-title">🎯 Select Audience Profile</div>
-              <div id="audience-grid" class="choice-grid">
-                <!-- Populated dynamically from Supabase -->
-              </div>
+              <div id="audience-grid" class="choice-grid"></div>
             </div>
 
             <div class="selector-card">
               <div class="selector-card-title">📚 Select a Topic</div>
-              <div id="topic-grid" class="choice-grid topics-list">
-                <!-- Populated dynamically from Supabase -->
-              </div>
+              <div id="topic-grid" class="choice-grid topics-list"></div>
             </div>
           </div>
 
@@ -153,7 +163,7 @@
     <section id="screen-lobby" class="hidden">
       <div class="lobby-card">
         <div class="section-kicker" style="justify-content:center;">🪪 Stall Check-In Pass</div>
-        <h2 style="font-family:var(--font-academic); color:var(--iitm-maroon-dark);">Show This Token at the Desk</h2>
+        <h2 style="font-family:var(--font-academic); color:var(--brand-dark);">Show This Token at the Desk</h2>
         <div id="lobby-token" class="token-badge">#001</div>
         <p id="lobby-name-topic" style="font-weight:700; color:var(--text-muted);"></p>
 
@@ -170,7 +180,7 @@
         <div id="lobby-rejected-box" class="hidden" style="margin-top:18px;">
           <div class="alert-box error">
             <strong id="lobby-rejected-title">Request Timed Out</strong><br />
-            <span id="lobby-rejected-desc">Your entry request expired. Please approach the IIT Madras stall desk and try again.</span>
+            <span id="lobby-rejected-desc">Your entry request expired. Please approach the stall desk and try again.</span>
           </div>
           <button id="btn-lobby-retry" type="button" class="btn-primary">🔄 Try Again</button>
         </div>
@@ -237,15 +247,25 @@
     </section>
 
     <!-- ======================================================================
-         SCREEN 4: FINAL SCORECARD, LEADERBOARD & QUESTION REVIEW + FUN FACTS
+         SCREEN 4: FINAL SCORECARD, CATEGORY STANDING, LEADERBOARD & REVIEW
          ====================================================================== -->
     <section id="screen-result" class="hidden">
       <div class="result-hero">
         <div id="res-auto-badge" class="hero-pill hidden" style="margin-bottom:10px; background:rgba(220,38,38,0.35);">
           ⏱️ Time Over — Automatically Submitted
         </div>
+        <div id="res-round-pill" class="hero-pill hidden" style="margin-bottom:10px;">
+          🏆 Leaderboard 1
+        </div>
         <h2 id="res-greeting">Mission Complete, Visitor!</h2>
         <div id="res-rank-badge" class="rank-ribbon">🏆 Chief Mining Engineer</div>
+
+        <!-- v2 Category-Specific Rank & Style P-A Percentile Banner -->
+        <div id="res-standing-banner" class="standing-banner hidden">
+          <span id="res-standing-rank" class="standing-chip hidden">🏅 Rank #1</span>
+          <span id="res-standing-pct" class="standing-chip pct-chip">🌟 Top 1%</span>
+          <span id="res-standing-cat" class="standing-cat-label">Category Standing</span>
+        </div>
 
         <div class="kpi-grid">
           <div class="kpi-box"><strong id="res-score">0</strong><span id="res-max-score">Score</span></div>
@@ -256,10 +276,10 @@
         </div>
       </div>
 
-      <!-- Optional Participant Leaderboard (Toggled via Settings Sheet YES/NO) -->
+      <!-- Category-Specific Participant Leaderboard (Toggled via Settings Sheet YES/NO) -->
       <div id="res-leaderboard-section" class="result-section hidden">
         <div class="section-header-row">
-          <h3>🏆 Live Top Leaderboard</h3>
+          <h3 id="res-lb-title">🏆 Live Top Leaderboard</h3>
           <button id="btn-refresh-lb" type="button" class="btn-secondary" style="min-height:40px; padding:6px 14px; font-size:0.84rem;">🔄 Refresh</button>
         </div>
         <div class="table-wrap">
@@ -294,8 +314,8 @@
 
   </main>
 
-  <footer class="app-footer">
-    <span id="footer-text">IIT Madras | Coal India Limited Centre for Sustainable Energy</span>
+  <footer id="app-footer" class="app-footer">
+    <span id="footer-text">IIT Madras | CIL Centre for Sustainable Energy</span>
   </footer>
 
   <!-- SUBMIT CONFIRMATION MODAL -->

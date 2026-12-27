@@ -1,7 +1,8 @@
 // ============================================================================
-// IIT MADRAS | CIL-CSE INTERACTIVE QUIZ — PUBLIC VISITOR ENGINE (app.js)
-// Features: Dynamic Config, 4-Mode Gatekeeper, Turnstile, Lobby Polling,
-//           Server-Anchored Timer, Palette, Offline Safety Net & Retry
+// IIT MADRAS | CIL-CSE INTERACTIVE QUIZ — v2 PUBLIC VISITOR ENGINE (app.js)
+// v2 Additions: Live Branding Tab Sync, Maroon/Green Theme Switch, Tailored
+//               Category Badges, Category Rank + Style P-A Percentile &
+//               Category-Filtered End-of-Quiz Leaderboard
 // ============================================================================
 
 (function () {
@@ -9,22 +10,17 @@
 
   const CFG = window.APP_CONFIG || {};
   const STORAGE_KEY = "iitm_gt_quiz_session_v1";
+  const THEME_CACHE_KEY = "iitm_gt_theme_v2";
   const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
-
-  const AUDIENCE_META = {
-    School:   { emoji: "🎒", sub: "Fun fundamentals" },
-    College:  { emoji: "🎓", sub: "Engineering & concepts" },
-    Industry: { emoji: "🏭", sub: "Field & technical depth" },
-    Ministry: { emoji: "🏛️", sub: "Policy & national scale" }
-  };
 
   const state = {
     publicConfig: null,
     selectedAudience: "",
     selectedTopic: "",
+    lastResultAudience: "",
     turnstileToken: "",
     turnstileWidgetId: null,
-    session: null, // Persisted to localStorage
+    session: null,
     lobbyPollTimer: null,
     lobbyTickTimer: null,
     quizTickTimer: null,
@@ -35,7 +31,7 @@
   const $ = (id) => document.getElementById(id);
 
   // ==========================================================================
-  // 1. SUPABASE API HELPERS (2026 sb_publishable_ & Legacy JWT Compliant)
+  // 1. SUPABASE API & THEME HELPERS
   // ==========================================================================
 
   function buildHeaders() {
@@ -79,6 +75,39 @@
     return data;
   }
 
+  function applyColorTheme(themeName) {
+    const theme = String(themeName || "MAROON").toUpperCase() === "GREEN" ? "GREEN" : "MAROON";
+    if (theme === "GREEN") {
+      document.documentElement.setAttribute("data-theme", "GREEN");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    const meta = $("meta-theme-color");
+    if (meta) meta.setAttribute("content", theme === "GREEN" ? "#0B4F50" : "#7B1E1E");
+    try { localStorage.setItem(THEME_CACHE_KEY, theme); } catch (_) {}
+  }
+
+  function getAudienceMeta(aud) {
+    const s = String(aud || "").trim();
+    const low = s.toLowerCase();
+    if (low.includes("junior") || low.includes("8th") || low === "school") {
+      return { emoji: "🎒", sub: "School learners (Upto Class 8)" };
+    }
+    if (low.includes("senior") || low.includes("9th") || low.includes("12th")) {
+      return { emoji: "📘", sub: "High school (Classes 9–12)" };
+    }
+    if (low.includes("non-technical") || low.includes("non technical")) {
+      return { emoji: "🎓", sub: "General & non-technical stream" };
+    }
+    if (low.includes("technical")) {
+      return { emoji: "⚙️", sub: "Engineering & technical stream" };
+    }
+    if (low === "college") return { emoji: "🎓", sub: "Engineering & concepts" };
+    if (low === "industry") return { emoji: "🏭", sub: "Field & technical depth" };
+    if (low === "ministry") return { emoji: "🏛️", sub: "Policy & national scale" };
+    return { emoji: "👤", sub: "Participant category" };
+  }
+
   function escapeHtml(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -112,9 +141,7 @@
       localStorage.removeItem(STORAGE_KEY);
       return;
     }
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.session));
-    } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.session)); } catch (_) {}
   }
 
   function loadSavedSession() {
@@ -243,13 +270,35 @@
   function renderPublicConfig(cfg) {
     state.publicConfig = cfg;
 
-    $("hdr-title").textContent = cfg.event_title || "IIT Madras | CIL-CSE";
-    $("hdr-subtitle").textContent = cfg.event_subtitle || "Centre for Sustainable Energy";
-    document.title = cfg.event_title || "IIT Madras | CIL-CSE Quiz";
+    // 1. Apply Live Maroon / CSE Deep Green Theme
+    applyColorTheme(cfg.color_theme || "MAROON");
 
-    $("hero-title").innerHTML = escapeHtml(cfg.event_title || "Knowledge Challenge");
-    $("hero-subtitle").textContent = cfg.event_subtitle || "Test your knowledge, explore fascinating facts, and climb the live leaderboard!";
+    // 2. Apply All 6 Dynamic Branding Variables (Sheet #1 Branding Tab / Admin Portal)
+    const b = cfg.branding || {};
+    const hdrTitle = b.header_title !== undefined ? b.header_title : (cfg.event_title || "IIT Madras | CIL-CSE");
+    const hdrSub   = b.header_subtitle !== undefined ? b.header_subtitle : (cfg.event_subtitle || "");
+    const eyebrow  = b.hero_eyebrow !== undefined ? b.hero_eyebrow : "⚡ IIT MADRAS × COAL INDIA LIMITED — CSE";
+    const hTitle   = b.hero_title !== undefined ? b.hero_title : hdrTitle;
+    const hSub     = b.hero_subtitle !== undefined ? b.hero_subtitle : hdrSub;
+    const fText    = b.footer_text !== undefined ? b.footer_text : (CFG.INSTITUTE_LABEL || "");
 
+    $("hdr-title").textContent = hdrTitle;
+    document.title = hdrTitle || "IIT Madras | CIL-CSE Quiz";
+
+    $("hdr-subtitle").textContent = hdrSub;
+    $("hdr-subtitle").classList.toggle("hidden", !String(hdrSub).trim());
+
+    $("hero-eyebrow").textContent = eyebrow;
+    $("hero-eyebrow").classList.toggle("hidden", !String(eyebrow).trim());
+
+    $("hero-title").textContent = hTitle;
+    $("hero-subtitle").textContent = hSub;
+    $("hero-subtitle").classList.toggle("hidden", !String(hSub).trim());
+
+    $("footer-text").textContent = fText;
+    $("app-footer").classList.toggle("hidden", !String(fText).trim());
+
+    // 3. Quiz Meta Pills
     const mins = Math.round((cfg.total_time_seconds || 300) / 60);
     $("pill-qcount").textContent = "📝 " + (cfg.questions_per_round || 10) + " Questions";
     $("pill-time").textContent = "⏱️ " + mins + " Min Timer";
@@ -269,7 +318,7 @@
     $("paused-banner").classList.toggle("hidden", !cfg.quiz_paused);
     $("btn-start").disabled = Boolean(cfg.quiz_paused);
 
-    // Dynamic Mandatory / Optional / Hidden Visitor Fields
+    // 4. Dynamic Mandatory / Optional / Hidden Visitor Fields
     const f = cfg.fields || {};
     applyFieldMode("name", f.name || "MANDATORY");
     applyFieldMode("affiliation", f.affiliation || "MANDATORY");
@@ -277,7 +326,7 @@
     applyFieldMode("email", f.email || "OPTIONAL");
     applyFieldMode("city", f.city || "OPTIONAL");
 
-    // Dynamic Stall PIN Box (+ auto-fill from ?pin=XXXX QR parameter)
+    // 5. Dynamic Stall PIN Box (+ auto-fill from ?pin=XXXX QR parameter)
     const needsPin = cfg.access_mode === "DYNAMIC_QR_PIN" || cfg.access_mode === "BOTH";
     $("wrap-pin").classList.toggle("hidden", !needsPin);
     if (needsPin) {
@@ -287,11 +336,15 @@
       }
     }
 
-    // Audience Profile Buttons
+    // 6. Audience Profile Cards (with tailored emojis & subtitles)
     const audGrid = $("audience-grid");
     audGrid.innerHTML = "";
-    (cfg.active_audiences || []).forEach((aud) => {
-      const meta = AUDIENCE_META[aud] || { emoji: "👤", sub: "General profile" };
+    const audiences = cfg.active_audiences || [];
+    if (state.selectedAudience && !audiences.includes(state.selectedAudience)) {
+      state.selectedAudience = "";
+    }
+    audiences.forEach((aud) => {
+      const meta = getAudienceMeta(aud);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "choice-btn" + (state.selectedAudience === aud ? " selected" : "");
@@ -306,10 +359,13 @@
       audGrid.appendChild(btn);
     });
 
-    // Topic Buttons
+    // 7. Topic Cards
     const topGrid = $("topic-grid");
     topGrid.innerHTML = "";
     const topics = cfg.active_topics || [];
+    if (state.selectedTopic && !topics.includes(state.selectedTopic)) {
+      state.selectedTopic = "";
+    }
     if (topics.length === 0) {
       topGrid.innerHTML = '<div style="color:var(--text-light); font-size:0.9rem;">No active topics available yet.</div>';
     } else {
@@ -469,9 +525,7 @@
       $("lobby-countdown-text").textContent = formatMMSS(leftSec);
       const pct = Math.min(100, (leftSec / (s.lobby_total_seconds || 120)) * 100);
       $("lobby-progress-fill").style.width = pct + "%";
-      if (leftSec <= 0) {
-        pollLobbyStatus();
-      }
+      if (leftSec <= 0) pollLobbyStatus();
     };
     updateBar();
     state.lobbyTickTimer = setInterval(updateBar, 500);
@@ -508,16 +562,13 @@
         $("lobby-rejected-desc").textContent =
           res.status === "REJECTED"
             ? "The stall coordinator declined this request. Please speak with the desk volunteer."
-            : "Your 2-minute check-in window expired. Please approach the stall desk and tap Try Again.";
+            : "Your check-in window expired. Please approach the stall desk and tap Try Again.";
         localStorage.removeItem(STORAGE_KEY);
       } else if (res.status === "PENDING" && typeof res.lobby_seconds_remaining === "number") {
-        // Re-sync countdown to authoritative server remaining seconds
         state.session.lobby_deadline_ms = Date.now() + (res.lobby_seconds_remaining * 1000);
         saveSession();
       }
-    } catch (_) {
-      // Transient network hiccup — keep polling silently
-    }
+    } catch (_) {}
   }
 
   // ==========================================================================
@@ -580,7 +631,7 @@
       if (leftSec <= 0 && !state.submitting) {
         clearInterval(state.quizTickTimer);
         closeModals();
-        submitQuizNow(true); // Auto-submit immediately on timeout
+        submitQuizNow(true);
       }
     };
     tick();
@@ -622,7 +673,6 @@
 
     $("q-text").textContent = q.question_text;
 
-    // Dynamic 35% Image / 65% Question Split (or 100% Question when no image)
     const imgUrl = safeImageUrl(q.image_filename);
     const workspace = $("quiz-workspace");
     const imgPanel = $("quiz-image-panel");
@@ -644,7 +694,6 @@
       imgEl.removeAttribute("src");
     }
 
-    // Options (2x2 grid on desktop for concise options; single column for long text)
     const opts = Array.isArray(q.options) ? q.options : [];
     const maxLen = opts.reduce((m, o) => Math.max(m, String(o).length), 0);
     const optWrap = $("q-options");
@@ -668,7 +717,6 @@
       optWrap.appendChild(btn);
     });
 
-    // Navigation buttons
     $("btn-prev").disabled = s.current_index === 0;
     $("btn-clear").disabled = !selectedVal;
     const isLast = s.current_index === total - 1;
@@ -717,19 +765,14 @@
   }
 
   // ==========================================================================
-  // 7. SERVER-SIDE GRADING, AUTO-RETRY SAFETY NET & RESULT SCREEN
+  // 7. SERVER-SIDE GRADING, AUTO-RETRY SAFETY NET & v2 RESULT SCREEN
   // ==========================================================================
 
   function openSubmitConfirm() {
     const counts = getStatsCounts();
-    let msg =
-      "You have attempted " + counts.attempted + " out of " + counts.total + " questions.";
-    if (counts.pending > 0) {
-      msg += " " + counts.pending + " unanswered question(s) will be marked as Unattempted.";
-    }
-    if (counts.marked > 0) {
-      msg += " (" + counts.marked + " marked for review.)";
-    }
+    let msg = "You have attempted " + counts.attempted + " out of " + counts.total + " questions.";
+    if (counts.pending > 0) msg += " " + counts.pending + " unanswered question(s) will be marked as Unattempted.";
+    if (counts.marked > 0) msg += " (" + counts.marked + " marked for review.)";
     $("submit-modal-summary").textContent = msg;
     $("submit-modal").classList.remove("hidden");
   }
@@ -761,8 +804,7 @@
       localStorage.removeItem(STORAGE_KEY);
       state.session = null;
       renderResultScreen(res);
-    } catch (err) {
-      // Weak-Signal / Offline Safety Net: keep answers safe & auto-retry with backoff
+    } catch (_) {
       $("pending-sync-banner").classList.remove("hidden");
       closeModals();
       const nextDelay = Math.min(20000, Math.round(retryDelayMs * 1.5));
@@ -780,9 +822,42 @@
 
   function renderResultScreen(res) {
     showScreen("result");
+    state.lastResultAudience = res.audience || "";
+
     $("res-greeting").textContent = "Mission Complete, " + (res.name || "Visitor") + "!";
     $("res-auto-badge").classList.toggle("hidden", !res.auto_submitted);
+
+    const roundPill = $("res-round-pill");
+    if (res.round_label) {
+      roundPill.textContent = "🏆 " + res.round_label;
+      roundPill.classList.remove("hidden");
+    } else {
+      roundPill.classList.add("hidden");
+    }
+
     $("res-rank-badge").textContent = "🏆 " + (res.rank_title || "Participant");
+
+    // v2 Category-Specific Rank (only if <= cutoff) + Style P-A Milestone Percentile
+    const standingBanner = $("res-standing-banner");
+    const rankChip = $("res-standing-rank");
+    const pctChip = $("res-standing-pct");
+    const catLbl = $("res-standing-cat");
+
+    if (res.percentile_label) {
+      standingBanner.classList.remove("hidden");
+      if (res.show_exact_rank && res.category_rank) {
+        rankChip.textContent = "🏅 Rank #" + res.category_rank;
+        rankChip.classList.remove("hidden");
+      } else {
+        rankChip.classList.add("hidden");
+      }
+      pctChip.textContent = "🌟 " + res.percentile_label;
+      catLbl.textContent =
+        "Category Standing: " + (res.audience || "Your Category") +
+        (res.category_total ? " (" + res.category_total + " participant" + (res.category_total === 1 ? "" : "s") + ")" : "");
+    } else {
+      standingBanner.classList.add("hidden");
+    }
 
     $("res-score").textContent = res.score;
     $("res-max-score").textContent = "Score (Max " + (res.max_score ?? res.total_questions) + ")";
@@ -791,10 +866,12 @@
     $("res-unattempted").textContent = res.unattempted_count;
     $("res-time").textContent = formatMMSS(res.time_taken_sec || 0);
 
-    // Optional Leaderboard (Settings Yes/No Toggle)
+    // Category-Only Participant Leaderboard (Toggled via Settings YES/NO)
     const lbSec = $("res-leaderboard-section");
     if (res.show_leaderboard) {
       lbSec.classList.remove("hidden");
+      $("res-lb-title").textContent =
+        "🏆 Live Top Leaderboard — " + (res.audience || "Your Category");
       renderLeaderboardRows(res.leaderboard || []);
     } else {
       lbSec.classList.add("hidden");
@@ -838,7 +915,7 @@
     const tbody = $("res-lb-body");
     tbody.innerHTML = "";
     if (!entries || entries.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-light);">No completed entries yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-light);">No completed entries yet in this category.</td></tr>';
       return;
     }
     const medals = { 1: "🥇", 2: "🥈", 3: "🥉" };
@@ -925,7 +1002,6 @@
     $("btn-close-pal").addEventListener("click", () => toggleMobilePalette(false));
     $("palette-overlay").addEventListener("click", () => toggleMobilePalette(false));
 
-    // Image Tap-to-Zoom Lightbox
     const openZoom = () => {
       const src = $("quiz-image").src;
       if (!src) return;
@@ -947,7 +1023,9 @@
 
     $("btn-refresh-lb").addEventListener("click", async () => {
       try {
-        const res = await callRpc("get_public_leaderboard", {});
+        const res = await callRpc("get_public_leaderboard", {
+          p_audience: state.lastResultAudience || null
+        });
         if (res.visible) renderLeaderboardRows(res.entries || []);
       } catch (_) {}
     });
@@ -972,11 +1050,10 @@
     try {
       const cfg = await callRpc("get_public_config", {});
       renderPublicConfig(cfg);
-    } catch (err) {
+    } catch (_) {
       showSetupError("Could not reach the quiz server. Check config.js and your internet connection.");
     }
 
-    // Restore interrupted session from localStorage (Refresh / Weak-Signal Safety Net)
     const saved = loadSavedSession();
     if (saved && saved.session_id && saved.session_secret) {
       state.session = saved;
