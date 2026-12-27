@@ -3,24 +3,157 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#2E090D" />
+  <meta id="meta-theme-color" name="theme-color" content="#2E090D" />
   <title>Live Leaderboard — IIT Madras | CIL-CSE</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem("iitm_gt_theme_v2");
+        if (t === "GREEN") {
+          document.documentElement.setAttribute("data-theme", "GREEN");
+          var m = document.getElementById("meta-theme-color");
+          if (m) m.setAttribute("content", "#042425");
+        }
+      } catch(e){}
+    })();
+  </script>
+
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap)" rel="stylesheet" />
 
   <link rel="stylesheet" href="./style.css" />
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="[https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit](https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit)" async defer></script>
+  <script src="[https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js](https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js)"></script>
 
   <style>
-    /* Big-Screen Exhibition TV / Projector Dark Maroon & Gold Theme */
     body.tv-mode {
-      background: radial-gradient(circle at top right, #5C141B 0%, #24070A 55%, #140406 100%);
+      background: radial-gradient(circle at top right, var(--brand-tv-radial-1) 0%, var(--brand-tv-radial-2) 55%, var(--brand-tv-radial-3) 100%);
       color: #FFFFFF;
+      overflow-x: hidden;
     }
 
+    /* Confetti Canvas & Balloons Overlay (Zero-Interaction) */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 90;
+    }
+    #fx-balloons {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 88;
+    }
+    .fx-balloon {
+      position: absolute;
+      bottom: -80px;
+      font-size: 2.6rem;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.35));
+      animation: floatBalloon 5.2s ease-out forwards;
+    }
+    @keyframes floatBalloon {
+      0%   { transform: translateY(0) translateX(0) rotate(-6deg); opacity: 0; }
+      10%  { opacity: 1; }
+      50%  { transform: translateY(-52vh) translateX(18px) rotate(6deg); opacity: 1; }
+      100% { transform: translateY(-112vh) translateX(-14px) rotate(-8deg); opacity: 0; }
+    }
+
+    /* Top-3 Podium Spotlight Banner */
+    .spotlight-banner {
+      position: fixed;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 92;
+      background: linear-gradient(135deg, #F59E0B 0%, #EAB308 50%, #FDE047 100%);
+      color: #1F0A0A;
+      border: 3px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-family: var(--font-academic);
+      font-size: 1.15rem;
+      font-weight: 800;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 92vw;
+      text-align: center;
+      animation: popSpotlight 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popSpotlight {
+      from { transform: translateX(-50%) translateY(-28px) scale(0.85); opacity: 0; }
+      to   { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Clean Broadcast Ticker (Option A1 — Bottom-Right) */
+    .ticker-stack {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 86;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 380px;
+    }
+    .ticker-toast {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--iitm-gold);
+      border-left: 5px solid #34D399;
+      color: #FFFFFF;
+      border-radius: 13px;
+      padding: 10px 15px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      animation: slideTickerIn 0.35s ease;
+    }
+    .ticker-toast.top25 { border-left-color: var(--iitm-gold); }
+    .ticker-toast.top3 {
+      background: linear-gradient(135deg, var(--brand-main), var(--brand-deep));
+      border-color: #FEF08A;
+      border-left-color: var(--iitm-gold);
+    }
+    @keyframes slideTickerIn {
+      from { transform: translateX(40px); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Floating +N Counter Pulse */
+    .plus-burst {
+      position: relative;
+      overflow: visible;
+    }
+    .plus-float {
+      position: absolute;
+      right: -6px;
+      top: -16px;
+      background: #10B981;
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+      animation: floatUpFade 2s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes floatUpFade {
+      0%   { transform: translateY(8px) scale(0.8); opacity: 0; }
+      20%  { transform: translateY(-4px) scale(1.1); opacity: 1; }
+      100% { transform: translateY(-28px) scale(1); opacity: 0; }
+    }
+
+    /* Login Card */
     .tv-login-card {
       max-width: 440px;
       margin: 48px auto;
@@ -30,286 +163,239 @@
       padding: 32px 28px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
-
     .tv-login-card h2 {
       font-family: var(--font-academic);
-      color: var(--iitm-maroon-dark);
+      color: var(--brand-dark);
       text-align: center;
       margin-bottom: 6px;
     }
 
+    /* TV Top Bar */
     .tv-header {
-      background: rgba(20, 4, 6, 0.72);
+      background: var(--brand-tv-header);
       backdrop-filter: blur(10px);
       border-bottom: 3px solid var(--iitm-gold);
-      padding: 12px 26px;
+      padding: 10px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 45;
     }
-
-    .tv-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .tv-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .tv-select {
-      padding: 7px 12px;
-      border-radius: 9px;
-      border: 1.5px solid rgba(253, 230, 138, 0.4);
-      background: rgba(255, 255, 255, 0.1);
-      color: #FFFFFF;
-      font-family: var(--font-ui);
-      font-size: 0.85rem;
-      font-weight: 700;
+      padding: 7px 11px; border-radius: 9px; border: 1.5px solid rgba(253,230,138,0.4);
+      background: rgba(255,255,255,0.1); color: #FFFFFF; font-family: var(--font-ui);
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
-
-    .tv-select option {
-      background: #2E090D;
-      color: #FFFFFF;
-    }
+    .tv-select option { background: var(--brand-deep); color: #FFFFFF; }
 
     .tv-pill {
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(234, 179, 8, 0.18);
-      border: 1px solid rgba(234, 179, 8, 0.5);
-      color: #FEF08A;
-      font-size: 0.84rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
+      padding: 6px 11px; border-radius: 999px; background: rgba(234,179,8,0.18);
+      border: 1px solid rgba(234,179,8,0.5); color: #FEF08A; font-size: 0.8rem;
+      font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;
     }
-
+    .tv-pill.live-pill {
+      background: rgba(16, 185, 129, 0.2); border-color: #34D399; color: #A7F3D0;
+    }
     .tv-btn {
-      padding: 7px 12px;
-      border-radius: 9px;
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.1);
-      color: #FFFFFF;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
+      padding: 7px 11px; border-radius: 9px; border: 1.5px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.1); color: #FFFFFF; font-family: var(--font-ui);
+      font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap;
+    }
+    .tv-btn:hover { background: rgba(255,255,255,0.22); }
+    .tv-btn.active { background: var(--iitm-gold); color: var(--brand-deep); border-color: var(--iitm-gold); }
+
+    /* Multi-Select Category Checkbox Dropdown (Option 3A) */
+    .cat-dropdown-wrap { position: relative; }
+    .cat-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 280px;
+      background: #1E293B;
+      border: 2px solid var(--iitm-gold);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      z-index: 70;
+    }
+    .cat-chk-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 700; color: #FFFFFF;
+    }
+    .cat-chk-item:hover { background: rgba(255,255,255,0.1); }
+    .cat-chk-item input { width: 17px; height: 17px; accent-color: var(--iitm-gold); }
+
+    /* Carousel Progress & Category Pills Bar (Option 3B + Held Celebration Indicators) */
+    .carousel-bar {
+      max-width: 1580px;
+      margin: 14px auto 0;
+      padding: 0 24px;
+    }
+    .carousel-pills {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .car-pill {
+      padding: 6px 14px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.82);
+      font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .car-pill.active {
+      background: var(--iitm-gold); color: var(--brand-deep); border-color: #FFFFFF;
+    }
+    .car-pill .held-dot {
+      padding: 1px 6px; border-radius: 999px; background: #EF4444; color: #FFFFFF;
+      font-size: 0.7rem; animation: pulseTimer 0.9s infinite;
+    }
+    .car-progress-track {
+      width: 100%; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden;
+    }
+    .car-progress-fill {
+      height: 100%; width: 100%; background: linear-gradient(90deg, #34D399, var(--iitm-gold)); transition: width 0.4s linear;
     }
 
-    .tv-btn:hover { background: rgba(255, 255, 255, 0.22); }
-
-    /* Dynamic 100% Full-Width vs 70/30 Dynamic-QR Split Workspace */
+    /* Main Stage (Full Width vs Dynamic QR Split) */
     .tv-stage {
-      max-width: 1560px;
+      max-width: 1580px;
       margin: 0 auto;
-      padding: 22px 26px 32px;
+      padding: 18px 24px 36px;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 24px;
+      gap: 22px;
       align-items: start;
     }
+    .tv-stage.with-dynamic-qr { grid-template-columns: minmax(0, 1fr) 340px; }
 
-    .tv-stage.with-dynamic-qr {
-      grid-template-columns: minmax(0, 1fr) 360px;
-    }
+    /* Adaptive Multi-Category Grids (Option 3A: 1-col / 2-col / 3-col / 2x2 Quad) */
+    .multi-grid { display: grid; gap: 18px; }
+    .multi-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .multi-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .multi-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-    /* Top 3 Podium Cards */
-    .podium-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    .podium-card {
-      border-radius: 18px;
-      padding: 20px 18px;
-      text-align: center;
-      position: relative;
-      border: 2px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-    }
-
-    .podium-card.rank-1 {
-      background: linear-gradient(145deg, rgba(234, 179, 8, 0.28), rgba(180, 83, 9, 0.18));
-      border-color: var(--iitm-gold);
-    }
-
-    .podium-card.rank-2 {
-      background: linear-gradient(145deg, rgba(226, 232, 240, 0.2), rgba(148, 163, 184, 0.12));
-      border-color: #CBD5E1;
-    }
-
-    .podium-card.rank-3 {
-      background: linear-gradient(145deg, rgba(251, 146, 60, 0.22), rgba(154, 52, 18, 0.14));
-      border-color: #FB923C;
-    }
-
-    .podium-medal { font-size: 2.3rem; line-height: 1; margin-bottom: 6px; }
-
-    .podium-name {
-      font-family: var(--font-academic);
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #FFFFFF;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .podium-meta {
-      font-size: 0.85rem;
-      color: rgba(255, 255, 255, 0.78);
-      margin: 4px 0 10px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .podium-score-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.32);
-      font-weight: 800;
-      font-size: 1rem;
-      color: #FEF08A;
-    }
-
-    /* Full Rankings Table */
-    .tv-board-card {
+    .cat-panel-card {
       background: rgba(255, 255, 255, 0.06);
-      border: 1.5px solid rgba(255, 255, 255, 0.15);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-    }
-
-    .tv-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 1.04rem;
-    }
-
-    .tv-table th {
-      text-align: left;
-      padding: 14px 18px;
-      background: rgba(123, 30, 30, 0.85);
-      color: #FDE68A;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.9px;
-      border-bottom: 2px solid var(--iitm-gold);
-    }
-
-    .tv-table td {
-      padding: 13px 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-      color: #F8FAFC;
-    }
-
-    .tv-table tr:nth-child(even) td {
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .tv-table tr.fresh-flash td {
-      animation: rowGlow 1.8s ease;
-    }
-
-    @keyframes rowGlow {
-      0% { background: rgba(234, 179, 8, 0.35); }
-      100% { background: transparent; }
-    }
-
-    .tv-score-pill {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(5, 150, 105, 0.25);
-      border: 1px solid #34D399;
-      color: #A7F3D0;
-      font-weight: 800;
-    }
-
-    /* Right Side Panel: Synchronized Dynamic Rotating QR & 4-Digit PIN */
-    .tv-qr-panel {
-      background: linear-gradient(165deg, rgba(123, 30, 30, 0.92), rgba(46, 9, 13, 0.96));
-      border: 3px solid var(--iitm-gold);
-      border-radius: 22px;
-      padding: 24px 20px;
-      text-align: center;
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
-      position: sticky;
-      top: 20px;
-    }
-
-    .tv-qr-panel h3 {
-      font-family: var(--font-academic);
-      font-size: 1.35rem;
-      color: #FFFFFF;
-      margin: 6px 0 4px;
-    }
-
-    .tv-qr-frame {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: #FFFFFF;
-      padding: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
       border-radius: 18px;
-      margin: 14px 0;
-      min-width: 256px;
-      min-height: 256px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+    }
+    .cat-panel-head {
+      background: var(--brand-tv-th);
+      border-bottom: 2px solid var(--iitm-gold);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cat-panel-head h3 {
+      font-family: var(--font-academic);
+      font-size: 1.04rem;
+      color: #FFFFFF;
+    }
+    .cat-panel-count {
+      font-size: 0.78rem; font-weight: 800; color: #FEF08A;
+      background: rgba(0,0,0,0.28); padding: 3px 10px; border-radius: 999px;
     }
 
+    /* Single-Category / Full-Width Podium Cards */
+    .podium-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px;
+    }
+    .podium-card {
+      border-radius: 18px; padding: 18px 16px; text-align: center;
+      border: 2px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.28);
+    }
+    .podium-card.rank-1 { background: linear-gradient(145deg, rgba(234,179,8,0.28), rgba(180,83,9,0.18)); border-color: var(--iitm-gold); }
+    .podium-card.rank-2 { background: linear-gradient(145deg, rgba(226,232,240,0.2), rgba(148,163,184,0.12)); border-color: #CBD5E1; }
+    .podium-card.rank-3 { background: linear-gradient(145deg, rgba(251,146,60,0.22), rgba(154,52,18,0.14)); border-color: #FB923C; }
+    .podium-medal { font-size: 2.1rem; line-height: 1; margin-bottom: 6px; }
+    .podium-name { font-family: var(--font-academic); font-size: 1.2rem; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .podium-meta { font-size: 0.84rem; color: rgba(255,255,255,0.78); margin: 4px 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .podium-score-row {
+      display: inline-flex; align-items: center; gap: 10px; padding: 5px 13px;
+      border-radius: 999px; background: rgba(0,0,0,0.32); font-weight: 800; font-size: 0.96rem; color: #FEF08A;
+    }
+
+    /* Tables */
+    .tv-board-card {
+      background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 20px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+    }
+    .tv-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+    .tv-table.compact { font-size: 0.88rem; }
+    .tv-table th {
+      text-align: left; padding: 12px 14px; background: var(--brand-tv-th); color: #FDE68A;
+      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 2px solid var(--iitm-gold);
+    }
+    .tv-table.compact th { padding: 9px 10px; font-size: 0.74rem; }
+    .tv-table td { padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.09); color: #F8FAFC; }
+    .tv-table.compact td { padding: 8px 10px; }
+    .tv-table tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+    .tv-table tr.fresh-gold td {
+      background: rgba(234, 179, 8, 0.28) !important;
+      animation: goldPulseRow 2.6s ease;
+    }
+    @keyframes goldPulseRow {
+      0%   { background: rgba(234, 179, 8, 0.55); }
+      100% { background: rgba(234, 179, 8, 0.14); }
+    }
+    .new-badge {
+      display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+      background: var(--iitm-gold); color: var(--brand-deep); font-size: 0.68rem; font-weight: 800;
+    }
+    .tv-score-pill {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(5,150,105,0.28); border: 1px solid #34D399; color: #A7F3D0; font-weight: 800;
+    }
+
+    /* Right Side Panel: Dynamic Rotating QR & 4-Digit PIN */
+    .tv-qr-panel {
+      background: linear-gradient(165deg, var(--brand-tv-qr-1), var(--brand-tv-qr-2));
+      border: 3px solid var(--iitm-gold); border-radius: 22px; padding: 22px 18px;
+      text-align: center; box-shadow: 0 18px 46px rgba(0,0,0,0.45); position: sticky; top: 82px;
+    }
+    .tv-qr-panel h3 { font-family: var(--font-academic); font-size: 1.3rem; color: #FFFFFF; margin: 6px 0 4px; }
+    .tv-qr-frame {
+      display: inline-flex; align-items: center; justify-content: center; background: #FFFFFF;
+      padding: 14px; border-radius: 16px; margin: 12px 0; min-width: 244px; min-height: 244px;
+    }
     .tv-pin-box {
-      font-family: var(--font-academic);
-      font-size: 3.6rem;
-      font-weight: 800;
-      letter-spacing: 10px;
-      color: var(--iitm-gold);
-      background: rgba(0, 0, 0, 0.35);
-      border: 2px solid rgba(234, 179, 8, 0.6);
-      border-radius: 16px;
-      padding: 8px 18px 8px 28px;
-      display: inline-block;
-      margin: 6px 0 12px;
+      font-family: var(--font-academic); font-size: 3.4rem; font-weight: 800; letter-spacing: 10px;
+      color: var(--iitm-gold); background: rgba(0,0,0,0.35); border: 2px solid rgba(234,179,8,0.6);
+      border-radius: 16px; padding: 6px 16px 6px 26px; display: inline-block; margin: 6px 0 10px;
       font-variant-numeric: tabular-nums;
     }
+    .tv-pin-track { width: 100%; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.18); overflow: hidden; margin: 8px 0; }
+    .tv-pin-fill { height: 100%; background: linear-gradient(90deg, #34D399, var(--iitm-gold)); transition: width 0.5s linear; }
 
-    .tv-pin-track {
-      width: 100%;
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      overflow: hidden;
-      margin: 8px 0;
-    }
-
-    .tv-pin-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #34D399, var(--iitm-gold));
-      transition: width 0.5s linear;
-    }
-
-    @media (max-width: 1080px) {
-      .tv-stage.with-dynamic-qr { grid-template-columns: 1fr; }
+    @media (max-width: 1120px) {
+      .tv-stage.with-dynamic-qr, .multi-grid.cols-2, .multi-grid.cols-3, .multi-grid.cols-4 { grid-template-columns: 1fr; }
       .podium-grid { grid-template-columns: 1fr; }
-      .tv-stage { padding: 16px; }
+      .tv-stage { padding: 14px; }
     }
   </style>
 </head>
 <body class="tv-mode">
 
-  <!-- LOGIN GATE (ADMIN-ONLY PROTECTION) -->
-  <section id="screen-tv-login" style="padding: 20px;">
+  <!-- CELEBRATION FX LAYERS -->
+  <canvas id="fx-canvas"></canvas>
+  <div id="fx-balloons"></div>
+  <div id="spotlight-banner" class="spotlight-banner hidden"></div>
+  <div id="ticker-stack" class="ticker-stack"></div>
+
+  <!-- LOGIN GATE (SHOWN ONLY IF leaderboard_require_login = YES OR WHEN UNLOCKING LIVE PIN) -->
+  <section id="screen-tv-login" class="hidden" style="padding: 20px;">
     <div class="tv-login-card">
-      <h2>📺 Live Leaderboard Display</h2>
-      <p style="text-align:center; color:var(--text-light); font-size:0.9rem; margin-bottom:20px;">
-        Authorized IIT Madras / CIL-CSE Admin login required to launch the big-screen leaderboard.
+      <h2 id="login-box-title">📺 Live Leaderboard Display</h2>
+      <p id="login-box-sub" style="text-align:center; color:var(--text-light); font-size:0.9rem; margin-bottom:20px;">
+        Sign in with your IIT Madras / CIL-CSE Admin username and 5-digit PIN.
       </p>
 
       <form id="tv-login-form" novalidate>
@@ -317,21 +403,14 @@
           <label for="tv-username">Admin Username</label>
           <input id="tv-username" class="text-input" type="text" autocomplete="username" placeholder="e.g., admin" required />
         </div>
-
         <div class="field-group" style="margin-bottom:14px;">
           <label for="tv-pin">5-Digit PIN</label>
           <input id="tv-pin" class="text-input" type="password" inputmode="numeric" maxlength="5" autocomplete="current-password" placeholder="•••••" required />
         </div>
-
-        <div class="turnstile-wrap">
-          <div id="tv-turnstile"></div>
-        </div>
-
+        <div class="turnstile-wrap"><div id="tv-turnstile"></div></div>
         <div id="tv-login-error" class="alert-box error hidden"></div>
-
-        <button id="btn-tv-login" type="submit" class="btn-primary full-width">
-          🚀 Launch Live Leaderboard
-        </button>
+        <button id="btn-tv-login" type="submit" class="btn-primary full-width">🚀 Launch / Unlock Display</button>
+        <button id="btn-tv-login-cancel" type="button" class="btn-secondary full-width hidden" style="margin-top:10px;">← Back to Public Rankings</button>
       </form>
     </div>
   </section>
@@ -343,67 +422,70 @@
         <img id="tv-logo-iitm" class="logo-slot hidden" alt="IIT Madras Logo" />
         <div id="tv-logo-fallback" class="logo-fallback">🏆</div>
         <div class="brand-text">
-          <h1 id="tv-event-title" style="font-size:1.3rem;">IIT Madras | CIL-CSE Live Leaderboard</h1>
-          <span id="tv-event-subtitle" style="font-size:0.86rem;">Sustainable Mining, Geotechnics &amp; Clean Energy</span>
+          <h1 id="tv-event-title" style="font-size:1.22rem;">IIT Madras | CIL-CSE Knowledge Challenge</h1>
+          <span id="tv-event-subtitle" style="font-size:0.82rem;">Sustainable Mining, Geotechnics &amp; Clean Energy</span>
         </div>
         <img id="tv-logo-cil" class="logo-slot hidden" alt="CIL-CSE Logo" />
       </div>
 
       <div class="tv-controls">
+        <!-- Option O-A: Independent TV Round Selector -->
+        <select id="tv-round-select" class="tv-select" aria-label="Leaderboard round view">
+          <option value="ACTIVE">⚡ Active Round</option>
+        </select>
+
+        <!-- Topic Filter -->
         <select id="tv-filter-topic" class="tv-select" aria-label="Filter by topic">
           <option value="">All Topics</option>
         </select>
-        <select id="tv-filter-aud" class="tv-select" aria-label="Filter by audience">
-          <option value="">All Profiles</option>
-        </select>
-        <span id="tv-completed-pill" class="tv-pill">👥 0 Completed</span>
+
+        <!-- Option 3A / 3B Layout Toggle -->
+        <button id="btn-layout-grid" type="button" class="tv-btn active">⊞ Grid</button>
+        <button id="btn-layout-carousel" type="button" class="tv-btn">🎞️ Carousel</button>
+
+        <!-- Multi-Category Checkbox Dropdown -->
+        <div class="cat-dropdown-wrap">
+          <button id="btn-cat-dropdown" type="button" class="tv-btn">🎯 Categories ▼</button>
+          <div id="cat-dropdown-menu" class="cat-dropdown-menu hidden"></div>
+        </div>
+
+        <!-- Optional On-Page Dynamic QR/PIN Toggle & Unlock -->
+        <button id="btn-toggle-qr" type="button" class="tv-btn hidden">📱 QR: ON</button>
+        <button id="btn-unlock-pin" type="button" class="tv-btn hidden" style="border-color:var(--iitm-gold); color:#FEF08A;">🔓 Unlock PIN</button>
+
+        <!-- Live Activity, Sound (Top 25) & FX Toggles -->
+        <span id="tv-playing-pill" class="tv-pill live-pill">🟢 0 Playing</span>
+        <span id="tv-completed-pill" class="tv-pill plus-burst">👥 0 Done</span>
         <span id="tv-refresh-pill" class="tv-pill">🔄 15s</span>
-        <button id="btn-fullscreen" type="button" class="tv-btn">⛶ Fullscreen</button>
-        <button id="btn-tv-logout" type="button" class="tv-btn">🚪</button>
+        <button id="btn-fx-toggle" type="button" class="tv-btn active">🎉 FX</button>
+        <button id="btn-sound-toggle" type="button" class="tv-btn">🔇 Sound</button>
+        <button id="btn-fullscreen" type="button" class="tv-btn">⛶</button>
+        <button id="btn-tv-logout" type="button" class="tv-btn hidden" title="Logout">🚪</button>
       </div>
     </header>
 
+    <!-- Carousel Mode Category Pills & Timer Progress Bar -->
+    <div id="carousel-bar" class="carousel-bar hidden">
+      <div id="carousel-pills" class="carousel-pills"></div>
+      <div class="car-progress-track"><div id="car-progress-fill" class="car-progress-fill"></div></div>
+    </div>
+
     <main id="tv-stage" class="tv-stage">
-      <!-- Left / Full-Width Leaderboard Column -->
-      <div>
-        <div id="tv-podium" class="podium-grid"></div>
+      <!-- Dynamic Leaderboard Content Container -->
+      <div id="tv-content-root"></div>
 
-        <div class="tv-board-card">
-          <div class="table-wrap">
-            <table class="tv-table">
-              <thead>
-                <tr>
-                  <th style="width:76px;">Rank</th>
-                  <th>Participant</th>
-                  <th>Institute / City</th>
-                  <th>Profile &amp; Topic</th>
-                  <th>Score</th>
-                  <th>Time</th>
-                </tr>
-              </thead>
-              <tbody id="tv-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Side Panel: Auto-Shown ONLY When Dynamic QR Mode Is Active -->
+      <!-- Synchronized Dynamic Rotating QR & 4-Digit PIN Panel -->
       <aside id="tv-qr-panel" class="tv-qr-panel hidden">
         <div class="hero-eyebrow" style="justify-content:center;">⚡ PLAY LIVE NOW</div>
         <h3>Scan QR to Join</h3>
-        <p id="tv-qr-subtitle" style="font-size:0.86rem; color:#FDE68A;">PIN auto-fills on scan</p>
-
+        <p id="tv-qr-subtitle" style="font-size:0.84rem; color:#FDE68A;">PIN auto-fills on scan</p>
         <div id="tv-qr-holder" class="tv-qr-frame"></div>
-
-        <div style="font-size:0.78rem; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; color:#FDE68A;">
+        <div style="font-size:0.76rem; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; color:#FDE68A;">
           Live 4-Digit Stall PIN
         </div>
         <div id="tv-pin-display" class="tv-pin-box">----</div>
-
-        <div class="tv-pin-track">
-          <div id="tv-pin-fill" class="tv-pin-fill" style="width:100%;"></div>
-        </div>
-        <div style="font-size:0.84rem; color:rgba(255,255,255,0.85);">
+        <div class="tv-pin-track"><div id="tv-pin-fill" class="tv-pin-fill" style="width:100%;"></div></div>
+        <div style="font-size:0.82rem; color:rgba(255,255,255,0.85);">
           New QR &amp; PIN in <strong id="tv-pin-secs">--</strong>s
         </div>
       </aside>
@@ -417,41 +499,60 @@
 
     const CFG = window.APP_CONFIG || {};
     const SESSION_KEY = "iitm_gt_admin_session_v1";
+    const THEME_CACHE_KEY = "iitm_gt_theme_v2";
     const QUIZ_BASE_URL = new URL("./", window.location.href).href;
 
     const state = {
       token: "",
       turnstileToken: "",
       turnstileWidgetId: null,
+      unlockingPinOnly: false,
+      lastData: null,
+      roundOverride: "ACTIVE",
+      lastViewRoundKey: "",
+      layoutMode: "grid", // 'grid' (Option 3A) or 'carousel' (Option 3B)
+      selectedCategories: [], // empty = All Combined in Grid; all non-empty in Carousel
+      userQrEnabled: true, // On-page override toggle
+      fxEnabled: true,
+      soundEnabled: false, // Default OFF until clicked (browser autoplay policy)
       refreshSeconds: 15,
       nextRefreshAtMs: Date.now() + 15000,
+      carouselSeconds: 12,
+      carouselIdx: 0,
+      carouselNextSwitchAtMs: Date.now() + 12000,
+      carouselGraceUntilMs: 0,
       dynamicPin: null,
       lastRenderedQrUrl: "",
-      prevKeySet: new Set(),
+      fetching: false,
       tickTimer: null,
-      fetching: false
+
+      // Live Animation, Broadcast Ticker & Held Celebration Queues (Options A1, Q-A, Q-B)
+      initializedTracking: false,
+      seenSubmissionIds: new Set(),
+      highlightedIds: new Map(), // id -> expiry timestamp
+      tickerQueue: [],
+      tickerTimer: null,
+      pendingCelebrations: {}, // { [category]: { items: [...], maxTier: 'TOP3'|'TOP25', updatedAt } }
+      priorityTop3Queue: [],   // Categories waiting for smart Top-3 priority next-up
+      lastCompletedCount: 0,
+      audioCtx: null
     };
 
     const $ = (id) => document.getElementById(id);
 
+    // ========================================================================
+    // 1. API, THEME & AUDIO HELPERS
+    // ========================================================================
     function buildHeaders() {
       const key = String(CFG.SUPABASE_PUBLISHABLE_KEY || "").trim();
-      const headers = {
-        "apikey": key,
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      };
-      if (key.startsWith("eyJ")) headers["Authorization"] = "Bearer " + key;
-      return headers;
+      const h = { "apikey": key, "Content-Type": "application/json", "Accept": "application/json" };
+      if (key.startsWith("eyJ")) h["Authorization"] = "Bearer " + key;
+      return h;
     }
 
     async function callRpc(rpcName, params) {
       const url = CFG.SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/" + rpcName;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: buildHeaders(),
-        body: JSON.stringify(params || {})
-      });
+      const res = await fetch(url, { method: "POST", headers: buildHeaders(), body: JSON.stringify(params || {}) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || data.error || "Server error");
       return data;
@@ -459,23 +560,25 @@
 
     async function callEdge(fnName, payload) {
       const url = CFG.SUPABASE_URL.replace(/\/+$/, "") + "/functions/v1/" + fnName;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: buildHeaders(),
-        body: JSON.stringify(payload || {})
-      });
+      const res = await fetch(url, { method: "POST", headers: buildHeaders(), body: JSON.stringify(payload || {}) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.error) throw new Error(data.error || data.message || "Request failed");
       return data;
     }
 
+    function applyColorTheme(themeName) {
+      const theme = String(themeName || "MAROON").toUpperCase() === "GREEN" ? "GREEN" : "MAROON";
+      if (theme === "GREEN") document.documentElement.setAttribute("data-theme", "GREEN");
+      else document.documentElement.removeAttribute("data-theme");
+      const meta = $("meta-theme-color");
+      if (meta) meta.setAttribute("content", theme === "GREEN" ? "#042425" : "#2E090D");
+      try { localStorage.setItem(THEME_CACHE_KEY, theme); } catch (_) {}
+    }
+
     function escapeHtml(str) {
       return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     function formatMMSS(sec) {
@@ -483,6 +586,301 @@
       return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
     }
 
+    function playCelebrationChime(isTop3) {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!state.audioCtx) state.audioCtx = new AudioCtx();
+        if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+        const now = state.audioCtx.currentTime;
+        const notes = isTop3 ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 880];
+        notes.forEach((freq, idx) => {
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.type = isTop3 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.09, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
+          osc.connect(gain); gain.connect(state.audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.36);
+        });
+      } catch (_) {}
+    }
+
+    // ========================================================================
+    // 2. ZERO-DEPENDENCY 60 FPS CONFETTI CANNONS, BALLOONS & SPOTLIGHT FX
+    // ========================================================================
+    const confettiParticles = [];
+    let confettiRunning = false;
+
+    function fireConfetti(isTop3) {
+      if (!state.fxEnabled) return;
+      const canvas = $("fx-canvas");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#EAB308", "#FDE047", "#FFFFFF", "#34D399", "#F87171", "#60A5FA"];
+      const count = isTop3 ? 110 : 42;
+
+      for (let i = 0; i < count; i++) {
+        const fromLeft = i % 2 === 0;
+        const speed = (isTop3 ? 9 : 6) + Math.random() * 8;
+        const angle = fromLeft
+          ? (-Math.PI / 3) + (Math.random() - 0.5) * 0.7
+          : (-2 * Math.PI / 3) + (Math.random() - 0.5) * 0.7;
+        confettiParticles.push({
+          x: fromLeft ? 20 : canvas.width - 20,
+          y: canvas.height * (isTop3 ? 0.72 : 0.84),
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - (isTop3 ? 3 : 1.5),
+          size: 6 + Math.random() * 6,
+          color: colors[i % colors.length],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1.0
+        });
+      }
+      if (!confettiRunning) animateConfetti();
+    }
+
+    function animateConfetti() {
+      const canvas = $("fx-canvas");
+      const ctx = canvas.getContext("2d");
+      confettiRunning = true;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.24; // gravity
+        p.vx *= 0.99;
+        p.rot += p.vrot;
+        p.life -= 0.009;
+        if (p.life <= 0 || p.y > canvas.height + 30) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        ctx.restore();
+      }
+
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRunning = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function launchBalloons() {
+      if (!state.fxEnabled) return;
+      const box = $("fx-balloons");
+      const icons = ["🎈", "🎉", "🎈", "✨", "🎈", "🏆"];
+      for (let i = 0; i < 10; i++) {
+        const el = document.createElement("div");
+        el.className = "fx-balloon";
+        el.textContent = icons[i % icons.length];
+        // Keep balloons along outer left/right margins so center table stays crisp
+        const onLeft = i % 2 === 0;
+        el.style.left = onLeft ? (2 + Math.random() * 14) + "vw" : (82 + Math.random() * 14) + "vw";
+        el.style.animationDelay = (i * 0.18) + "s";
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 5800);
+      }
+    }
+
+    function showSpotlightBanner(text) {
+      if (!state.fxEnabled) return;
+      const el = $("spotlight-banner");
+      el.textContent = text;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 4800);
+    }
+
+    function pulseCounterBurst(delta) {
+      if (!state.fxEnabled || delta <= 0) return;
+      const pill = $("tv-completed-pill");
+      const span = document.createElement("span");
+      span.className = "plus-float";
+      span.textContent = "+" + delta;
+      pill.appendChild(span);
+      setTimeout(() => span.remove(), 2100);
+    }
+
+    // Staggered Bottom-Right Broadcast Ticker (Option A1)
+    function enqueueTicker(sub) {
+      if (!state.fxEnabled) return;
+      state.tickerQueue.push(sub);
+      if (state.tickerQueue.length > 18) state.tickerQueue.shift();
+      if (!state.tickerTimer) drainTickerNext();
+    }
+
+    function drainTickerNext() {
+      if (state.tickerQueue.length === 0) {
+        state.tickerTimer = null;
+        return;
+      }
+      const sub = state.tickerQueue.shift();
+      const stack = $("ticker-stack");
+      const toast = document.createElement("div");
+      const cutoff = (state.lastData && state.lastData.rank_display_cutoff) || 25;
+      const isTop3 = sub.cat_rank <= 3;
+      const isTop25 = sub.cat_rank <= cutoff;
+
+      toast.className = "ticker-toast" + (isTop3 ? " top3" : isTop25 ? " top25" : "");
+      toast.innerHTML =
+        (isTop3 ? "🏆 " : isTop25 ? "🌟 " : "⚡ ") +
+        "<strong>" + escapeHtml(sub.name) + "</strong> just submitted" +
+        ' <span style="color:#FDE68A;">• ' + escapeHtml(sub.audience) + "</span>" +
+        (isTop25 ? ' <span class="new-badge">#' + sub.cat_rank + "</span>" : "");
+      stack.appendChild(toast);
+      while (stack.children.length > 3) stack.firstChild.remove();
+      setTimeout(() => toast.remove(), 3600);
+
+      state.tickerTimer = setTimeout(drainTickerNext, 1800);
+    }
+
+    // ========================================================================
+    // 3. HELD CELEBRATIONS (OPTION Q-A) + SMART TOP-3 PRIORITY (OPTION Q-B)
+    // ========================================================================
+    function getNonEmptyCarouselCategories() {
+      if (!state.lastData) return [];
+      const byCat = state.lastData.by_category || {};
+      const pool = state.selectedCategories.length > 0
+        ? state.selectedCategories
+        : (state.lastData.active_audiences || Object.keys(byCat));
+      // Option 3B rule: Skip any category with 0 entries!
+      return pool.filter((c) => byCat[c] && byCat[c].total > 0);
+    }
+
+    function getCurrentlyVisibleCategories() {
+      if (state.layoutMode === "carousel") {
+        const list = getNonEmptyCarouselCategories();
+        if (list.length === 0) return [];
+        const safeIdx = state.carouselIdx % list.length;
+        return [list[safeIdx]];
+      }
+      // Grid Mode (Option 3A)
+      if (state.selectedCategories.length === 0) return ["__ALL__"];
+      return state.selectedCategories;
+    }
+
+    function triggerCategoryCelebration(catName, bucket) {
+      if (!bucket || !bucket.items.length || !state.lastData) return;
+      const cutoff = state.lastData.rank_display_cutoff || 25;
+      const byCat = state.lastData.by_category || {};
+      const liveEntries = catName === "__ALL__"
+        ? (state.lastData.entries || [])
+        : ((byCat[catName] && byCat[catName].entries) || []);
+      const liveRankById = {};
+      liveEntries.forEach((e) => { liveRankById[e.id] = e.rank; });
+
+      // Freshness verification: confirm held entries are STILL inside Top-cutoff!
+      const validWinners = [];
+      bucket.items.forEach((item) => {
+        const currentRank = liveRankById[item.id];
+        if (currentRank && currentRank <= cutoff) {
+          validWinners.push({ ...item, currentRank });
+          state.highlightedIds.set(item.id, Date.now() + 9000);
+        }
+      });
+
+      if (validWinners.length === 0) return;
+
+      validWinners.sort((a, b) => a.currentRank - b.currentRank);
+      const best = validWinners[0];
+      const hasTop3 = best.currentRank <= 3;
+
+      if (hasTop3) {
+        fireConfetti(true);
+        launchBalloons();
+        playCelebrationChime(true);
+        const extra = validWinners.length > 1 ? (" (+" + (validWinners.length - 1) + " more in Top " + cutoff + "!)") : "";
+        const catTxt = catName === "__ALL__" ? best.audience : catName;
+        showSpotlightBanner("🏆 NEW #" + best.currentRank + " IN " + catTxt.toUpperCase() + ": " + best.name + " — " + best.score + " pts!" + extra);
+      } else {
+        // Smaller party-popper burst + chime for Top 10 / Top 25
+        fireConfetti(false);
+        playCelebrationChime(false);
+      }
+    }
+
+    function processIncomingSubmissions(recentList, totalCompleted) {
+      const cutoff = (state.lastData && state.lastData.rank_display_cutoff) || 25;
+
+      // Silent baseline seed on first load or round switch (prevents false confetti for old scores!)
+      if (!state.initializedTracking) {
+        (recentList || []).forEach((s) => state.seenSubmissionIds.add(s.id));
+        state.lastCompletedCount = totalCompleted || 0;
+        state.initializedTracking = true;
+        return;
+      }
+
+      const deltaCount = Math.max(0, (totalCompleted || 0) - state.lastCompletedCount);
+      state.lastCompletedCount = totalCompleted || 0;
+      if (deltaCount > 0) pulseCounterBurst(deltaCount);
+
+      const visibleCats = getCurrentlyVisibleCategories();
+      const immediateBuckets = {};
+
+      (recentList || []).forEach((sub) => {
+        if (state.seenSubmissionIds.has(sub.id)) return;
+        state.seenSubmissionIds.add(sub.id);
+
+        // Option A1: Broadcast ticker acknowledges every new submission gently
+        enqueueTicker(sub);
+
+        if (sub.cat_rank > cutoff) return;
+
+        const isAllView = visibleCats.includes("__ALL__");
+        const isCatVisible = isAllView || visibleCats.includes(sub.audience);
+
+        if (isCatVisible) {
+          const key = isAllView ? "__ALL__" : sub.audience;
+          if (!immediateBuckets[key]) immediateBuckets[key] = { items: [] };
+          immediateBuckets[key].items.push(sub);
+        } else if (state.layoutMode === "carousel") {
+          // Hidden Carousel category -> Hold in pendingCelebrations (Option Q-A)
+          if (!state.pendingCelebrations[sub.audience]) {
+            state.pendingCelebrations[sub.audience] = { items: [] };
+          }
+          state.pendingCelebrations[sub.audience].items.push(sub);
+
+          // Option Q-B: New Top-3 Podium gets smart Next-Up Priority!
+          if (sub.cat_rank <= 3 && !state.priorityTop3Queue.includes(sub.audience)) {
+            state.priorityTop3Queue.push(sub.audience);
+            // Honor a smooth 3-second grace buffer so current slide isn't yanked instantly
+            const targetSwitch = Math.max(Date.now() + 3000, state.carouselGraceUntilMs);
+            if (targetSwitch < state.carouselNextSwitchAtMs) {
+              state.carouselNextSwitchAtMs = targetSwitch;
+            }
+          }
+        }
+      });
+
+      Object.keys(immediateBuckets).forEach((k) => {
+        triggerCategoryCelebration(k, immediateBuckets[k]);
+      });
+    }
+
+    function releaseHeldCelebrationFor(catName) {
+      const held = state.pendingCelebrations[catName];
+      if (!held) return;
+      delete state.pendingCelebrations[catName];
+      triggerCategoryCelebration(catName, held);
+    }
+
+    // ========================================================================
+    // 4. AUTH, FILTERS & RENDERING
+    // ========================================================================
     function initLogos() {
       const folder = CFG.IMAGES_FOLDER || "./images/";
       if (CFG.IITM_LOGO_FILE) {
@@ -522,16 +920,22 @@
       }
     }
 
-    function forceLogout(msg) {
-      clearInterval(state.tickTimer);
-      state.token = "";
-      sessionStorage.removeItem(SESSION_KEY);
+    function showLoginScreen(isUnlockPinOnly, msg) {
+      state.unlockingPinOnly = Boolean(isUnlockPinOnly);
       $("screen-tv-board").classList.add("hidden");
       $("screen-tv-login").classList.remove("hidden");
+      $("login-box-title").textContent = isUnlockPinOnly ? "🔓 Unlock Live Stall QR & PIN" : "📺 Live Leaderboard Display";
+      $("login-box-sub").textContent = isUnlockPinOnly
+        ? "Sign in with an Admin/Volunteer PIN to safely display the live rotating 4-digit Stall PIN on this TV."
+        : "Sign in with your IIT Madras / CIL-CSE Admin username and 5-digit PIN.";
+      $("btn-tv-login-cancel").classList.toggle("hidden", !isUnlockPinOnly);
+      initTurnstile();
       resetTurnstile();
       if (msg) {
         $("tv-login-error").textContent = "⚠️ " + msg;
         $("tv-login-error").classList.remove("hidden");
+      } else {
+        $("tv-login-error").classList.add("hidden");
       }
     }
 
@@ -542,7 +946,7 @@
       const pin = $("tv-pin").value.trim();
 
       if (!username || !/^\d{4,5}$/.test(pin)) {
-        $("tv-login-error").textContent = "⚠️ Enter your admin username and 5-digit PIN.";
+        $("tv-login-error").textContent = "⚠️ Enter your username and 4- or 5-digit PIN.";
         $("tv-login-error").classList.remove("hidden");
         return;
       }
@@ -556,69 +960,101 @@
       btn.disabled = true;
       btn.textContent = "⏳ Launching...";
       try {
-        const res = await callEdge("admin-login", {
-          username,
-          pin,
-          turnstile_token: state.turnstileToken
-        });
+        const res = await callEdge("admin-login", { username, pin, turnstile_token: state.turnstileToken });
         state.token = res.admin_token;
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({
           token: res.admin_token,
           admin: { username: res.username, display_name: res.display_name, role: res.role }
         }));
         $("tv-pin").value = "";
-        launchBoard();
+        $("screen-tv-login").classList.add("hidden");
+        $("screen-tv-board").classList.remove("hidden");
+        startBoardLoop();
       } catch (err) {
         $("tv-login-error").textContent = "⚠️ " + (err.message || "Login failed.");
         $("tv-login-error").classList.remove("hidden");
         resetTurnstile();
       } finally {
         btn.disabled = false;
-        btn.textContent = "🚀 Launch Live Leaderboard";
+        btn.textContent = "🚀 Launch / Unlock Display";
       }
     }
 
-    async function populateFilters() {
+    async function populateTopics() {
       try {
         const cfg = await callRpc("get_public_config", {});
         const topSel = $("tv-filter-topic");
-        const audSel = $("tv-filter-aud");
+        topSel.innerHTML = '<option value="">All Topics</option>';
         (cfg.active_topics || []).forEach((t) => {
-          const opt = document.createElement("option");
-          opt.value = t;
-          opt.textContent = "📘 " + t;
-          topSel.appendChild(opt);
-        });
-        (cfg.active_audiences || []).forEach((a) => {
-          const opt = document.createElement("option");
-          opt.value = a;
-          opt.textContent = "👤 " + a;
-          audSel.appendChild(opt);
+          topSel.innerHTML += '<option value="' + escapeHtml(t) + '">📘 ' + escapeHtml(t) + '</option>';
         });
       } catch (_) {}
     }
 
-    function renderDynamicQrPanel(pinObj, accessMode) {
+    function syncCategoryDropdownMenu(audiences) {
+      const menu = $("cat-dropdown-menu");
+      const sig = (audiences || []).join("|") + "::" + state.selectedCategories.join("|");
+      if (menu.dataset.sig === sig) return;
+      menu.dataset.sig = sig;
+
+      const allChecked = state.selectedCategories.length === 0;
+      let html =
+        '<label class="cat-chk-item" style="border-bottom:1px solid rgba(255,255,255,0.15); margin-bottom:6px;">' +
+        '<input type="checkbox" data-cat-all="1" ' + (allChecked ? "checked" : "") + ' /><span>🌐 All Combined</span></label>';
+
+      (audiences || []).forEach((a) => {
+        const checked = state.selectedCategories.includes(a);
+        html +=
+          '<label class="cat-chk-item"><input type="checkbox" data-cat-opt="' + escapeHtml(a) + '" ' + (checked ? "checked" : "") + ' /><span>' + escapeHtml(a) + '</span></label>';
+      });
+      menu.innerHTML = html;
+      $("btn-cat-dropdown").textContent = allChecked
+        ? "🎯 Categories (All) ▼"
+        : ("🎯 Categories (" + state.selectedCategories.length + ") ▼");
+    }
+
+    function syncRoundDropdown(rounds, activeLabel) {
+      const sel = $("tv-round-select");
+      const sig = activeLabel + "|" + (rounds || []).map((r) => r.round_id + ":" + r.label + ":" + r.completed_count).join("|");
+      if (sel.dataset.sig === sig) return;
+      sel.dataset.sig = sig;
+      sel.innerHTML =
+        '<option value="ACTIVE">⚡ Active: ' + escapeHtml(activeLabel || "Round") + '</option>' +
+        '<option value="OVERALL">🌐 Overall (All Rounds)</option>';
+      (rounds || []).forEach((r) => {
+        sel.innerHTML += '<option value="' + r.round_id + '">🏆 ' + escapeHtml(r.display) + ' (' + r.completed_count + ')</option>';
+      });
+      sel.value = state.roundOverride;
+    }
+
+    function renderDynamicQrPanel(data) {
       const stage = $("tv-stage");
       const panel = $("tv-qr-panel");
+      const btnToggleQr = $("btn-toggle-qr");
+      const btnUnlock = $("btn-unlock-pin");
 
-      if (!pinObj || !pinObj.current_pin) {
-        // Static / Manual / Open mode -> Show ONLY full-width Live Leaderboard
+      const pinObj = data.dynamic_pin;
+      const canShowQr = Boolean(data.show_qr_pin_on_leaderboard && pinObj && pinObj.current_pin);
+
+      btnUnlock.classList.toggle("hidden", !data.pin_locked);
+      btnToggleQr.classList.toggle("hidden", !canShowQr);
+      btnToggleQr.textContent = state.userQrEnabled ? "📱 QR: ON" : "📱 QR: OFF";
+      btnToggleQr.classList.toggle("active", state.userQrEnabled);
+
+      if (!canShowQr || !state.userQrEnabled) {
         stage.classList.remove("with-dynamic-qr");
         panel.classList.add("hidden");
         state.dynamicPin = null;
         return;
       }
 
-      // Dynamic QR Mode -> Split screen with live rotating QR & 4-digit PIN
       stage.classList.add("with-dynamic-qr");
       panel.classList.remove("hidden");
-      $("tv-qr-subtitle").textContent =
-        accessMode === "BOTH"
-          ? "Scan QR + check in at desk"
-          : "Scan live QR or enter PIN to start";
-
+      $("tv-qr-subtitle").textContent = data.access_mode === "BOTH"
+        ? "Scan QR + check in at desk"
+        : "Scan live QR or enter PIN to start";
       $("tv-pin-display").textContent = pinObj.current_pin;
+
       state.dynamicPin = {
         pin: pinObj.current_pin,
         rotationSec: pinObj.rotation_seconds || 90,
@@ -632,107 +1068,254 @@
         holder.innerHTML = "";
         if (typeof QRCode !== "undefined") {
           new QRCode(holder, {
-            text: targetUrl,
-            width: 224,
-            height: 224,
-            colorDark: "#2E090D",
-            colorLight: "#FFFFFF",
-            correctLevel: QRCode.CorrectLevel.M
+            text: targetUrl, width: 216, height: 216,
+            colorDark: "#0F172A", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M
           });
         }
       }
     }
 
-    function renderLeaderboardEntries(entries) {
-      const podium = $("tv-podium");
-      const tbody = $("tv-tbody");
-      podium.innerHTML = "";
-      tbody.innerHTML = "";
+    function renderSingleFullBoard(title, entries, showCategoryCol) {
+      const now = Date.now();
+      let html = "";
+
+      if (title) {
+        html += '<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">' +
+          '<h2 style="font-family:var(--font-academic); font-size:1.38rem; color:#FEF08A;">🏆 ' + escapeHtml(title) + '</h2>' +
+          '<span class="tv-pill">' + escapeHtml(state.lastData.view_round_label || "") + '</span></div>';
+      }
 
       if (!entries || entries.length === 0) {
-        podium.classList.add("hidden");
-        tbody.innerHTML =
-          '<tr><td colspan="6" style="text-align:center; padding:44px; color:rgba(255,255,255,0.7); font-size:1.1rem;">' +
-          '⏳ Waiting for the first quiz submissions — scores will appear here live!</td></tr>';
-        return;
+        return html +
+          '<div class="tv-board-card" style="padding:56px 24px; text-align:center; color:rgba(255,255,255,0.75); font-size:1.1rem;">' +
+          '⏳ Waiting for the first quiz submissions — scores will appear here live!</div>';
       }
 
       // Top 3 Podium Cards
-      const top3 = entries.slice(0, 3);
-      podium.classList.remove("hidden");
       const medals = ["🥇", "🥈", "🥉"];
-      top3.forEach((e, i) => {
+      html += '<div class="podium-grid">';
+      entries.slice(0, 3).forEach((e, i) => {
         const loc = [e.affiliation, e.city].filter(Boolean).join(", ");
-        const card = document.createElement("div");
-        card.className = "podium-card rank-" + (i + 1);
-        card.innerHTML =
-          '<div class="podium-medal">' + medals[i] + '</div>' +
-          '<div class="podium-name">' + escapeHtml(e.name) + '</div>' +
-          '<div class="podium-meta">' + escapeHtml(loc || e.topic) + '</div>' +
-          '<div class="podium-score-row">⭐ ' + escapeHtml(e.score) + ' pts &nbsp;•&nbsp; ⏱️ ' + formatMMSS(e.time_taken_sec) + '</div>';
-        podium.appendChild(card);
+        html +=
+          '<div class="podium-card rank-' + (i + 1) + '">' +
+            '<div class="podium-medal">' + medals[i] + '</div>' +
+            '<div class="podium-name">' + escapeHtml(e.name) + '</div>' +
+            '<div class="podium-meta">' + escapeHtml(loc || e.topic) + '</div>' +
+            '<div class="podium-score-row">⭐ ' + escapeHtml(e.score) + ' pts &nbsp;•&nbsp; ⏱️ ' + formatMMSS(e.time_taken_sec) + '</div>' +
+          '</div>';
       });
+      html += '</div>';
 
-      // Full Ranked Table (Smoothly highlights newly arrived entries)
-      const nextKeySet = new Set();
+      // Full Ranked Table
+      html += '<div class="tv-board-card"><div class="table-wrap"><table class="tv-table"><thead><tr>' +
+        '<th style="width:74px;">Rank</th><th>Participant</th><th>Institute / City</th>' +
+        '<th>' + (showCategoryCol ? 'Category &amp; Topic' : 'Topic') + '</th><th>Score</th><th>Time</th>' +
+        '</tr></thead><tbody>';
+
       entries.forEach((e) => {
-        const key = e.name + "|" + e.score + "|" + e.time_taken_sec + "|" + e.submitted_at;
-        nextKeySet.add(key);
-        const isFresh = state.prevKeySet.size > 0 && !state.prevKeySet.has(key);
         const loc = [e.affiliation, e.city].filter(Boolean).join(", ");
-        const rankDisplay = e.rank === 1 ? "🥇 1" : e.rank === 2 ? "🥈 2" : e.rank === 3 ? "🥉 3" : ("#" + e.rank);
-
-        const tr = document.createElement("tr");
-        if (isFresh) tr.className = "fresh-flash";
-        tr.innerHTML =
-          '<td><strong>' + rankDisplay + '</strong></td>' +
-          '<td><strong>' + escapeHtml(e.name) + '</strong></td>' +
-          '<td>' + escapeHtml(loc || "—") + '</td>' +
-          '<td><span style="color:#FDE68A; font-weight:700;">' + escapeHtml(e.audience) + '</span> • ' + escapeHtml(e.topic) + '</td>' +
-          '<td><span class="tv-score-pill">' + escapeHtml(e.score) + '</span> <small style="color:rgba(255,255,255,0.7);">(' + e.correct_count + '/' + e.total_questions + ')</small></td>' +
-          '<td style="font-variant-numeric:tabular-nums;">⏱️ ' + formatMMSS(e.time_taken_sec) + '</td>';
-        tbody.appendChild(tr);
+        const isFresh = (state.highlightedIds.get(e.id) || 0) > now;
+        const rk = e.rank === 1 ? "🥇 1" : e.rank === 2 ? "🥈 2" : e.rank === 3 ? "🥉 3" : ("#" + e.rank);
+        html +=
+          '<tr class="' + (isFresh ? "fresh-gold" : "") + '">' +
+            '<td><strong>' + rk + '</strong></td>' +
+            '<td><strong>' + escapeHtml(e.name) + '</strong>' + (isFresh ? '<span class="new-badge">NEW</span>' : '') + '</td>' +
+            '<td>' + escapeHtml(loc || "—") + '</td>' +
+            '<td>' + (showCategoryCol ? ('<span style="color:#FDE68A; font-weight:700;">' + escapeHtml(e.audience) + '</span> • ') : '') + escapeHtml(e.topic) + '</td>' +
+            '<td><span class="tv-score-pill">' + escapeHtml(e.score) + '</span> <small style="color:rgba(255,255,255,0.7);">(' + e.correct_count + '/' + e.total_questions + ')</small></td>' +
+            '<td style="font-variant-numeric:tabular-nums;">⏱️ ' + formatMMSS(e.time_taken_sec) + '</td>' +
+          '</tr>';
       });
-      state.prevKeySet = nextKeySet;
+      html += '</tbody></table></div></div>';
+      return html;
     }
 
+    function renderCompactCategoryCard(catName, catObj) {
+      const now = Date.now();
+      const entries = (catObj && catObj.entries) || [];
+      const total = (catObj && catObj.total) || 0;
+      let html =
+        '<div class="cat-panel-card">' +
+          '<div class="cat-panel-head"><h3>' + escapeHtml(catName) + '</h3><span class="cat-panel-count">' + total + ' player' + (total === 1 ? '' : 's') + '</span></div>' +
+          '<div class="table-wrap"><table class="tv-table compact"><thead><tr>' +
+            '<th style="width:52px;">#</th><th>Participant</th><th>Institute</th><th>Score</th><th>Time</th>' +
+          '</tr></thead><tbody>';
+
+      if (entries.length === 0) {
+        html += '<tr><td colspan="5" style="text-align:center; padding:26px; color:rgba(255,255,255,0.65);">No entries yet in this category</td></tr>';
+      } else {
+        entries.forEach((e) => {
+          const isFresh = (state.highlightedIds.get(e.id) || 0) > now;
+          const rk = e.rank === 1 ? "🥇" : e.rank === 2 ? "🥈" : e.rank === 3 ? "🥉" : ("#" + e.rank);
+          html +=
+            '<tr class="' + (isFresh ? "fresh-gold" : "") + '">' +
+              '<td><strong>' + rk + '</strong></td>' +
+              '<td><strong>' + escapeHtml(e.name) + '</strong>' + (isFresh ? '<span class="new-badge">NEW</span>' : '') + '</td>' +
+              '<td>' + escapeHtml(e.affiliation || e.city || "—") + '</td>' +
+              '<td><span class="tv-score-pill">' + escapeHtml(e.score) + '</span></td>' +
+              '<td style="font-variant-numeric:tabular-nums;">' + formatMMSS(e.time_taken_sec) + '</td>' +
+            '</tr>';
+        });
+      }
+      html += '</tbody></table></div></div>';
+      return html;
+    }
+
+    function renderLeaderboardContent() {
+      const data = state.lastData;
+      if (!data) return;
+      const root = $("tv-content-root");
+      const byCat = data.by_category || {};
+
+      if (state.layoutMode === "carousel") {
+        const activeList = getNonEmptyCarouselCategories();
+        $("carousel-bar").classList.toggle("hidden", activeList.length === 0);
+
+        if (activeList.length === 0) {
+          root.innerHTML = renderSingleFullBoard(data.view_round_label, [], true);
+          return;
+        }
+
+        if (state.carouselIdx >= activeList.length) state.carouselIdx = 0;
+        const currentCat = activeList[state.carouselIdx];
+
+        // Render Carousel Indicator Pills (with pulsing 🎉 badge for held celebrations!)
+        const pillsEl = $("carousel-pills");
+        pillsEl.innerHTML = "";
+        activeList.forEach((c, idx) => {
+          const hasHeld = Boolean(state.pendingCelebrations[c] && state.pendingCelebrations[c].items.length);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "car-pill" + (idx === state.carouselIdx ? " active" : "");
+          btn.innerHTML = escapeHtml(c) + (hasHeld ? ' <span class="held-dot">🎉 NEW</span>' : '');
+          btn.addEventListener("click", () => {
+            state.carouselIdx = idx;
+            state.carouselNextSwitchAtMs = Date.now() + (state.carouselSeconds * 1000);
+            state.carouselGraceUntilMs = Date.now() + 3000;
+            renderLeaderboardContent();
+            releaseHeldCelebrationFor(c);
+          });
+          pillsEl.appendChild(btn);
+        });
+
+        const entries = (byCat[currentCat] && byCat[currentCat].entries) || [];
+        root.innerHTML = renderSingleFullBoard(currentCat, entries, false);
+        return;
+      }
+
+      // Option 3A: Smart Adaptive Grid Mode
+      $("carousel-bar").classList.add("hidden");
+      const sel = state.selectedCategories;
+      if (sel.length === 0) {
+        root.innerHTML = renderSingleFullBoard(data.view_round_label + " — All Categories", data.entries || [], true);
+      } else if (sel.length === 1) {
+        const cat = sel[0];
+        const entries = (byCat[cat] && byCat[cat].entries) || [];
+        root.innerHTML = renderSingleFullBoard(cat, entries, false);
+      } else {
+        const colCls = sel.length === 2 ? "cols-2" : sel.length === 3 ? "cols-3" : "cols-4";
+        let html = '<div class="multi-grid ' + colCls + '">';
+        sel.forEach((c) => { html += renderCompactCategoryCard(c, byCat[c]); });
+        html += '</div>';
+        root.innerHTML = html;
+      }
+    }
+
+    function advanceCarouselSlide() {
+      const list = getNonEmptyCarouselCategories();
+      if (list.length <= 1) {
+        state.carouselNextSwitchAtMs = Date.now() + (state.carouselSeconds * 1000);
+        return;
+      }
+
+      // Option Q-B: If a hidden category got a new Top-3 Podium entry, rotate to it next!
+      let nextIdx = (state.carouselIdx + 1) % list.length;
+      while (state.priorityTop3Queue.length > 0) {
+        const prioCat = state.priorityTop3Queue.shift();
+        const foundIdx = list.indexOf(prioCat);
+        if (foundIdx !== -1 && foundIdx !== state.carouselIdx) {
+          nextIdx = foundIdx;
+          break;
+        }
+      }
+
+      state.carouselIdx = nextIdx;
+      state.carouselNextSwitchAtMs = Date.now() + (state.carouselSeconds * 1000);
+      state.carouselGraceUntilMs = Date.now() + 3000;
+      const shownCat = list[state.carouselIdx];
+      renderLeaderboardContent();
+      releaseHeldCelebrationFor(shownCat);
+    }
+
+    // ========================================================================
+    // 5. MAIN 15-SECOND POLL & TICK LOOP
+    // ========================================================================
     async function refreshBoard() {
-      if (!state.token || state.fetching) return;
+      if (state.fetching) return;
       state.fetching = true;
       try {
-        const res = await callRpc("admin_get_leaderboard", {
-          p_admin_token: state.token,
+        const res = await callRpc("get_tv_leaderboard", {
+          p_admin_token: state.token || null,
           p_topic: $("tv-filter-topic").value || null,
-          p_audience: $("tv-filter-aud").value || null
+          p_round_override: state.roundOverride
         });
 
         if (res.error === "UNAUTHORIZED") {
-          forceLogout("Session expired or revoked. Please sign in again.");
+          clearInterval(state.tickTimer);
+          state.token = "";
+          sessionStorage.removeItem(SESSION_KEY);
+          applyColorTheme(res.color_theme || "MAROON");
+          showLoginScreen(false, res.login_required ? "" : "Session expired.");
           return;
         }
         if (res.error) return;
 
-        $("tv-event-title").textContent = res.event_title || "IIT Madras | CIL-CSE Leaderboard";
-        $("tv-event-subtitle").textContent = res.event_subtitle || "Live Exhibition Rankings";
-        $("tv-completed-pill").textContent = "👥 " + (res.total_completed || 0) + " Completed";
+        $("screen-tv-login").classList.add("hidden");
+        $("screen-tv-board").classList.remove("hidden");
+        $("btn-tv-logout").classList.toggle("hidden", !res.is_authenticated);
 
+        // Live Maroon / CSE Deep Green Theme + Dynamic Branding Tab Header/Subtitle
+        applyColorTheme(res.color_theme || "MAROON");
+        const b = res.branding || {};
+        $("tv-event-title").textContent = b.header_title || "IIT Madras | CIL-CSE Leaderboard";
+        $("tv-event-subtitle").textContent = b.header_subtitle || "";
+        $("tv-event-subtitle").classList.toggle("hidden", !String(b.header_subtitle || "").trim());
+        document.title = (b.header_title || "Live Leaderboard") + " — TV Display";
+
+        // Reset animation tracking silently if the displayed round changed (prevents false confetti!)
+        if (state.lastViewRoundKey && state.lastViewRoundKey !== res.view_round_key) {
+          state.initializedTracking = false;
+          state.seenSubmissionIds.clear();
+          state.pendingCelebrations = {};
+          state.priorityTop3Queue = [];
+          state.highlightedIds.clear();
+        }
+        state.lastViewRoundKey = res.view_round_key;
+
+        state.lastData = res;
         state.refreshSeconds = Math.max(5, Number(res.refresh_seconds) || 15);
+        state.carouselSeconds = Math.max(5, Number(res.carousel_seconds) || 12);
         state.nextRefreshAtMs = Date.now() + (state.refreshSeconds * 1000);
 
-        renderLeaderboardEntries(res.entries || []);
-        renderDynamicQrPanel(res.dynamic_pin, res.access_mode);
+        const act = res.live_activity || {};
+        $("tv-playing-pill").textContent = "🟢 " + (act.active_playing || 0) + " Playing";
+        $("tv-completed-pill").textContent = "👥 " + (act.total_completed || 0) + " Done";
+
+        syncCategoryDropdownMenu(res.active_audiences || []);
+        syncRoundDropdown(res.rounds || [], res.view_round_label);
+
+        processIncomingSubmissions(res.recent_submissions || [], act.total_completed || 0);
+        renderLeaderboardContent();
+        renderDynamicQrPanel(res);
       } catch (_) {
-        // Retry on next cycle automatically
         state.nextRefreshAtMs = Date.now() + 5000;
       } finally {
         state.fetching = false;
       }
     }
 
-    function launchBoard() {
-      $("screen-tv-login").classList.add("hidden");
-      $("screen-tv-board").classList.remove("hidden");
-      populateFilters();
+    function startBoardLoop() {
+      populateTopics();
       refreshBoard();
 
       clearInterval(state.tickTimer);
@@ -741,51 +1324,127 @@
         const refLeft = Math.max(0, Math.ceil((state.nextRefreshAtMs - now) / 1000));
         $("tv-refresh-pill").textContent = "🔄 " + refLeft + "s";
 
-        let needsImmediateRefresh = refLeft <= 0;
+        let needsRefresh = refLeft <= 0;
 
         if (state.dynamicPin) {
           const pinLeft = Math.max(0, Math.ceil((state.dynamicPin.expiresAtMs - now) / 1000));
           $("tv-pin-secs").textContent = pinLeft;
-          const pct = Math.min(100, (pinLeft / state.dynamicPin.rotationSec) * 100);
-          $("tv-pin-fill").style.width = pct + "%";
-          if (pinLeft <= 0) needsImmediateRefresh = true;
+          $("tv-pin-fill").style.width = Math.min(100, (pinLeft / state.dynamicPin.rotationSec) * 100) + "%";
+          if (pinLeft <= 0) needsRefresh = true;
         }
 
-        if (needsImmediateRefresh) refreshBoard();
-      }, 500);
+        if (state.layoutMode === "carousel" && state.lastData) {
+          const cLeft = Math.max(0, state.carouselNextSwitchAtMs - now);
+          const pct = Math.min(100, (cLeft / (state.carouselSeconds * 1000)) * 100);
+          $("car-progress-fill").style.width = pct + "%";
+          if (cLeft <= 0) advanceCarouselSlide();
+        }
+
+        if (needsRefresh) refreshBoard();
+      }, 450);
     }
 
     function bindEvents() {
       $("tv-login-form").addEventListener("submit", handleLogin);
-      $("tv-filter-topic").addEventListener("change", refreshBoard);
-      $("tv-filter-aud").addEventListener("change", refreshBoard);
-
-      $("btn-fullscreen").addEventListener("click", () => {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen?.();
-        } else {
-          document.exitFullscreen?.();
-        }
+      $("btn-tv-login-cancel").addEventListener("click", () => {
+        $("screen-tv-login").classList.add("hidden");
+        $("screen-tv-board").classList.remove("hidden");
       });
 
+      $("tv-round-select").addEventListener("change", (e) => {
+        state.roundOverride = e.target.value;
+        state.initializedTracking = false;
+        state.seenSubmissionIds.clear();
+        state.pendingCelebrations = {};
+        state.priorityTop3Queue = [];
+        refreshBoard();
+      });
+
+      $("tv-filter-topic").addEventListener("change", refreshBoard);
+
+      // Layout Toggle (Option 3A Grid vs Option 3B Carousel)
+      $("btn-layout-grid").addEventListener("click", () => {
+        state.layoutMode = "grid";
+        $("btn-layout-grid").classList.add("active");
+        $("btn-layout-carousel").classList.remove("active");
+        renderLeaderboardContent();
+      });
+      $("btn-layout-carousel").addEventListener("click", () => {
+        state.layoutMode = "carousel";
+        state.carouselIdx = 0;
+        state.carouselNextSwitchAtMs = Date.now() + (state.carouselSeconds * 1000);
+        state.carouselGraceUntilMs = Date.now() + 3000;
+        $("btn-layout-carousel").classList.add("active");
+        $("btn-layout-grid").classList.remove("active");
+        renderLeaderboardContent();
+      });
+
+      // Multi-Category Checkbox Dropdown
+      $("btn-cat-dropdown").addEventListener("click", (e) => {
+        e.stopPropagation();
+        $("cat-dropdown-menu").classList.toggle("hidden");
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".cat-dropdown-wrap")) $("cat-dropdown-menu").classList.add("hidden");
+      });
+      $("cat-dropdown-menu").addEventListener("change", (e) => {
+        if (e.target.getAttribute("data-cat-all")) {
+          state.selectedCategories = [];
+        } else {
+          const cat = e.target.getAttribute("data-cat-opt");
+          if (cat) {
+            if (e.target.checked) {
+              if (!state.selectedCategories.includes(cat)) state.selectedCategories.push(cat);
+            } else {
+              state.selectedCategories = state.selectedCategories.filter((c) => c !== cat);
+            }
+          }
+        }
+        state.carouselIdx = 0;
+        syncCategoryDropdownMenu((state.lastData && state.lastData.active_audiences) || []);
+        renderLeaderboardContent();
+      });
+
+      // On-page QR Toggle & PIN Unlock
+      $("btn-toggle-qr").addEventListener("click", () => {
+        state.userQrEnabled = !state.userQrEnabled;
+        if (state.lastData) renderDynamicQrPanel(state.lastData);
+      });
+      $("btn-unlock-pin").addEventListener("click", () => showLoginScreen(true, ""));
+
+      // FX, Sound (Top 25) & Fullscreen Toggles
+      $("btn-fx-toggle").addEventListener("click", () => {
+        state.fxEnabled = !state.fxEnabled;
+        $("btn-fx-toggle").classList.toggle("active", state.fxEnabled);
+        $("btn-fx-toggle").textContent = state.fxEnabled ? "🎉 FX" : "🚫 FX";
+      });
+      $("btn-sound-toggle").addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        $("btn-sound-toggle").classList.toggle("active", state.soundEnabled);
+        $("btn-sound-toggle").textContent = state.soundEnabled ? "🔊 Sound" : "🔇 Sound";
+        if (state.soundEnabled) playCelebrationChime(false); // Unlocks browser audio & confirms sound
+      });
+      $("btn-fullscreen").addEventListener("click", () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
       $("btn-tv-logout").addEventListener("click", async () => {
         try { await callRpc("admin_logout", { p_admin_token: state.token }); } catch (_) {}
-        forceLogout("");
+        state.token = "";
+        sessionStorage.removeItem(SESSION_KEY);
+        refreshBoard();
       });
     }
 
     function bootstrap() {
       initLogos();
       bindEvents();
-      initTurnstile();
-
       try {
         const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
-        if (saved && saved.token) {
-          state.token = saved.token;
-          launchBoard();
-        }
+        if (saved && saved.token) state.token = saved.token;
       } catch (_) {}
+      // Always try loading immediately: opens directly if login is disabled, or prompts cleanly if required
+      startBoardLoop();
     }
 
     document.addEventListener("DOMContentLoaded", bootstrap);
