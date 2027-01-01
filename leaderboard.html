@@ -272,7 +272,7 @@
       height: 100%; width: 100%; background: linear-gradient(90deg, #34D399, var(--iitm-gold)); transition: width 0.4s linear;
     }
 
-    /* Main Stage (Full Width vs Dynamic QR Split) */
+    /* Main Stage (Full Width vs QR Split) */
     .tv-stage {
       max-width: 1580px;
       margin: 0 auto;
@@ -368,7 +368,7 @@
       background: rgba(5,150,105,0.28); border: 1px solid #34D399; color: #A7F3D0; font-weight: 800;
     }
 
-    /* Right Side Panel: Dynamic Rotating QR & 4-Digit PIN */
+    /* Right Side Panel: Dynamic or Static QR Panel */
     .tv-qr-panel {
       background: linear-gradient(165deg, var(--brand-tv-qr-1), var(--brand-tv-qr-2));
       border: 3px solid var(--iitm-gold); border-radius: 22px; padding: 22px 18px;
@@ -387,6 +387,25 @@
     }
     .tv-pin-track { width: 100%; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.18); overflow: hidden; margin: 8px 0; }
     .tv-pin-fill { height: 100%; background: linear-gradient(90deg, #34D399, var(--iitm-gold)); transition: width 0.5s linear; }
+
+    /* Option P1: Mode-Aware Visitor Instruction Card (Static / Manual Approval Modes) */
+    .tv-static-note {
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1.5px solid rgba(234, 179, 8, 0.55);
+      text-align: left;
+      font-size: 0.85rem;
+      line-height: 1.48;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .tv-static-note strong {
+      display: block;
+      color: #FEF08A;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
 
     @media (max-width: 1120px) {
       .tv-stage.with-dynamic-qr, .multi-grid.cols-2, .multi-grid.cols-3, .multi-grid.cols-4 { grid-template-columns: 1fr; }
@@ -470,7 +489,7 @@
           <div id="cat-dropdown-menu" class="cat-dropdown-menu hidden"></div>
         </div>
 
-        <!-- Optional On-Page Dynamic QR/PIN Toggle & Unlock -->
+        <!-- On-Page QR Toggle (All 4 Modes when show_qr_pin_on_leaderboard = YES) & PIN Unlock -->
         <button id="btn-toggle-qr" type="button" class="tv-btn hidden">📱 QR: ON</button>
         <button id="btn-unlock-pin" type="button" class="tv-btn hidden" style="border-color:var(--iitm-gold); color:#FEF08A;">🔓 Unlock PIN</button>
 
@@ -495,19 +514,29 @@
       <!-- Dynamic Leaderboard Content Container -->
       <div id="tv-content-root"></div>
 
-      <!-- Synchronized Dynamic Rotating QR & 4-Digit PIN Panel -->
+      <!-- Synchronized Dynamic / Static QR Side Panel (Auto-Adapts to Active Mode) -->
       <aside id="tv-qr-panel" class="tv-qr-panel hidden">
-        <div class="hero-eyebrow" style="justify-content:center;">⚡ PLAY LIVE NOW</div>
-        <h3>Scan QR to Join</h3>
+        <div id="tv-qr-eyebrow" class="hero-eyebrow" style="justify-content:center;">⚡ PLAY LIVE NOW</div>
+        <h3 id="tv-qr-title">Scan QR to Join</h3>
         <p id="tv-qr-subtitle" style="font-size:0.84rem; color:#FDE68A;">PIN auto-fills on scan</p>
         <div id="tv-qr-holder" class="tv-qr-frame"></div>
-        <div style="font-size:0.76rem; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; color:#FDE68A;">
-          Live 4-Digit Stall PIN
+
+        <!-- Shown ONLY in DYNAMIC_QR_PIN or BOTH modes (and ONLY when admin logged in) -->
+        <div id="tv-pin-section" class="hidden">
+          <div style="font-size:0.76rem; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; color:#FDE68A;">
+            Live 4-Digit Stall PIN
+          </div>
+          <div id="tv-pin-display" class="tv-pin-box">----</div>
+          <div class="tv-pin-track"><div id="tv-pin-fill" class="tv-pin-fill" style="width:100%;"></div></div>
+          <div style="font-size:0.82rem; color:rgba(255,255,255,0.85);">
+            New QR &amp; PIN in <strong id="tv-pin-secs">--</strong>s
+          </div>
         </div>
-        <div id="tv-pin-display" class="tv-pin-box">----</div>
-        <div class="tv-pin-track"><div id="tv-pin-fill" class="tv-pin-fill" style="width:100%;"></div></div>
-        <div style="font-size:0.82rem; color:rgba(255,255,255,0.85);">
-          New QR &amp; PIN in <strong id="tv-pin-secs">--</strong>s
+
+        <!-- Option P1: Mode-Aware Visitor Instruction Card (Shown ONLY in MANUAL_APPROVAL or OPEN modes) -->
+        <div id="tv-static-note" class="tv-static-note hidden">
+          <strong id="tv-static-note-title">🪪 Desk Check-In Mode</strong>
+          <span id="tv-static-note-desc">1. Scan QR &amp; enter your details<br />2. Show your #Token at the desk to start</span>
         </div>
       </aside>
     </main>
@@ -890,7 +919,7 @@
     }
 
     // ========================================================================
-    // 4. RESILIENT TURNSTILE LIFECYCLE, AUTH & FILTERS (OPTION 2A FIX)
+    // 4. RESILIENT TURNSTILE LIFECYCLE, AUTH & FILTERS
     // ========================================================================
     function initLogos() {
       const folder = CFG.IMAGES_FOLDER || "./images/";
@@ -923,7 +952,6 @@
       let attempts = 0;
       const tryMount = () => {
         if (window.turnstile && typeof window.turnstile.render === "function" && $("tv-turnstile")) {
-          // Wait one animation frame after unhiding #screen-tv-login so layout dimensions exist
           requestAnimationFrame(() => {
             try {
               if (state.turnstileWidgetId !== null) {
@@ -977,7 +1005,6 @@
     }
 
     function showLoginScreen(isUnlockPinOnly, msg) {
-      // Pause background refresh while login screen is open so it never kicks you out mid-typing
       clearInterval(state.tickTimer);
       state.tickTimer = null;
 
@@ -997,7 +1024,6 @@
         $("tv-login-error").classList.add("hidden");
       }
 
-      // Mount freshly WITHOUT calling reset() immediately after render()
       mountTurnstile(true);
     }
 
@@ -1090,51 +1116,107 @@
       sel.value = state.roundOverride;
     }
 
+    function renderQrImage(targetUrl) {
+      if (state.lastRenderedQrUrl === targetUrl) return;
+      state.lastRenderedQrUrl = targetUrl;
+      const holder = $("tv-qr-holder");
+      holder.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(holder, {
+          text: targetUrl, width: 216, height: 216,
+          colorDark: "#0F172A", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    // All-4-Mode QR Side Panel (Options A + P1 + U1)
     function renderDynamicQrPanel(data) {
       const stage = $("tv-stage");
       const panel = $("tv-qr-panel");
       const btnToggleQr = $("btn-toggle-qr");
       const btnUnlock = $("btn-unlock-pin");
+      const pinSection = $("tv-pin-section");
+      const staticNote = $("tv-static-note");
 
+      const mode = String(data.access_mode || "MANUAL_APPROVAL").toUpperCase();
+      const isDynamicMode = mode === "DYNAMIC_QR_PIN" || mode === "BOTH";
+      const isStaticMode = mode === "MANUAL_APPROVAL" || mode === "OPEN";
+      const qrSettingOn = Boolean(data.show_qr_pin_on_leaderboard);
       const pinObj = data.dynamic_pin;
-      const canShowQr = Boolean(data.show_qr_pin_on_leaderboard && pinObj && pinObj.current_pin);
 
-      btnUnlock.classList.toggle("hidden", !data.pin_locked);
-      btnToggleQr.classList.toggle("hidden", !canShowQr);
-      btnToggleQr.textContent = state.userQrEnabled ? "📱 QR: ON" : "📱 QR: OFF";
+      // Option U1: Dynamic modes require admin login before showing QR or PIN; Static modes show directly
+      const canShowDynamicQr = qrSettingOn && isDynamicMode && Boolean(pinObj && pinObj.current_pin);
+      const canShowStaticQr = qrSettingOn && isStaticMode;
+      const canShowAnyQr = canShowDynamicQr || canShowStaticQr;
+
+      btnUnlock.classList.toggle("hidden", !Boolean(data.pin_locked));
+      btnToggleQr.classList.toggle("hidden", !canShowAnyQr);
+
+      const togglePrefix = canShowDynamicQr ? "📱 QR & PIN: " : "📱 QR: ";
+      btnToggleQr.textContent = togglePrefix + (state.userQrEnabled ? "ON" : "OFF");
       btnToggleQr.classList.toggle("active", state.userQrEnabled);
 
-      if (!canShowQr || !state.userQrEnabled) {
+      if (!canShowAnyQr || !state.userQrEnabled) {
         stage.classList.remove("with-dynamic-qr");
         panel.classList.add("hidden");
+        pinSection.classList.add("hidden");
+        staticNote.classList.add("hidden");
+        $("tv-pin-display").textContent = "----";
         state.dynamicPin = null;
+        // Clear any prior QR from DOM when locked or hidden in dynamic mode
+        if (!canShowAnyQr) {
+          state.lastRenderedQrUrl = "";
+          $("tv-qr-holder").innerHTML = "";
+        }
         return;
       }
 
       stage.classList.add("with-dynamic-qr");
       panel.classList.remove("hidden");
-      $("tv-qr-subtitle").textContent = data.access_mode === "BOTH"
-        ? "Scan QR + check in at desk"
-        : "Scan live QR or enter PIN to start";
-      $("tv-pin-display").textContent = pinObj.current_pin;
 
-      state.dynamicPin = {
-        pin: pinObj.current_pin,
-        rotationSec: pinObj.rotation_seconds || 90,
-        expiresAtMs: Date.now() + ((pinObj.seconds_remaining || 30) * 1000)
-      };
+      if (canShowDynamicQr) {
+        // Dynamic PIN Modes (DYNAMIC_QR_PIN or BOTH — Admin Authenticated)
+        $("tv-qr-eyebrow").textContent = "⚡ PLAY LIVE NOW";
+        $("tv-qr-title").textContent = "Scan QR to Join";
+        $("tv-qr-subtitle").textContent = mode === "BOTH"
+          ? "Scan live QR + check in at desk"
+          : "Scan live QR or enter PIN to start";
 
-      const targetUrl = QUIZ_BASE_URL + "?pin=" + pinObj.current_pin;
-      if (state.lastRenderedQrUrl !== targetUrl) {
-        state.lastRenderedQrUrl = targetUrl;
-        const holder = $("tv-qr-holder");
-        holder.innerHTML = "";
-        if (typeof QRCode !== "undefined") {
-          new QRCode(holder, {
-            text: targetUrl, width: 216, height: 216,
-            colorDark: "#0F172A", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M
-          });
+        staticNote.classList.add("hidden");
+        pinSection.classList.remove("hidden");
+        $("tv-pin-display").textContent = pinObj.current_pin;
+
+        state.dynamicPin = {
+          pin: pinObj.current_pin,
+          rotationSec: pinObj.rotation_seconds || 90,
+          expiresAtMs: Date.now() + ((pinObj.seconds_remaining || 30) * 1000)
+        };
+
+        renderQrImage(QUIZ_BASE_URL + "?pin=" + pinObj.current_pin);
+      } else {
+        // Static QR Modes (MANUAL_APPROVAL or OPEN — NO PIN Displayed + Option P1 Card)
+        pinSection.classList.add("hidden");
+        $("tv-pin-display").textContent = "----";
+        state.dynamicPin = null;
+        staticNote.classList.remove("hidden");
+
+        if (mode === "MANUAL_APPROVAL") {
+          $("tv-qr-eyebrow").textContent = "🪪 STALL CHECK-IN";
+          $("tv-qr-title").textContent = "Scan QR to Register";
+          $("tv-qr-subtitle").textContent = "Static QR • Desk approval required";
+          $("tv-static-note-title").textContent = "🪪 Desk Check-In Mode";
+          $("tv-static-note-desc").innerHTML =
+            "1. Scan QR &amp; enter your details<br />2. Show your <strong>#Token</strong> at the desk to start";
+        } else {
+          $("tv-qr-eyebrow").textContent = "⚡ PLAY LIVE NOW";
+          $("tv-qr-title").textContent = "Scan QR to Play";
+          $("tv-qr-subtitle").textContent = "No PIN required — instant start";
+          $("tv-static-note-title").textContent = "⚡ Instant Entry Active";
+          $("tv-static-note-desc").textContent =
+            "Scan the QR code with your phone camera to begin the quiz immediately!";
         }
+
+        renderQrImage(QUIZ_BASE_URL);
       }
     }
 
@@ -1465,7 +1547,13 @@
 
       $("btn-toggle-qr").addEventListener("click", () => {
         state.userQrEnabled = !state.userQrEnabled;
-        if (state.lastData) renderDynamicQrPanel(state.lastData);
+        if (state.lastData) {
+          renderDynamicQrPanel(state.lastData);
+          const mode = String(state.lastData.access_mode || "").toUpperCase();
+          if (state.userQrEnabled && (mode === "DYNAMIC_QR_PIN" || mode === "BOTH")) {
+            refreshBoard();
+          }
+        }
       });
       $("btn-unlock-pin").addEventListener("click", () => showLoginScreen(true, ""));
 
@@ -1499,7 +1587,6 @@
         const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
         if (saved && saved.token) state.token = saved.token;
       } catch (_) {}
-      // Always attempt direct load first: opens without login if leaderboard_require_login = NO
       startBoardLoop();
     }
 
